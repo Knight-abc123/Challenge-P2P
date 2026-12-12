@@ -108,12 +108,12 @@ function escapeHtml(str) {
 }
 
 function downloadFile(filename, contentStr, mimeType = 'application/json') {
-  if (window.AndroidBridge && typeof window.AndroidBridge.saveDownload === 'function') {
+  if ((window.AndroidBridge || window.DesktopBridge) && typeof (window.AndroidBridge || window.DesktopBridge).saveDownload === 'function') {
     const bytes = new TextEncoder().encode(String(contentStr));
     let bin = '';
     for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
     const b64 = btoa(bin);
-    return window.AndroidBridge.saveDownload(filename, mimeType, b64);
+    return (window.AndroidBridge || window.DesktopBridge).saveDownload(filename, mimeType, b64);
   }
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([contentStr], { type: mimeType }));
@@ -338,7 +338,7 @@ window.adjustDisplayScale = adjustDisplayScale;
 
 function isRunningAsApp() {
   try {
-    if (window.AndroidBridge) return true;
+    if (window.AndroidBridge || window.DesktopBridge) return true;
     if (window.navigator?.standalone) return true;
     if (window.matchMedia?.('(display-mode: standalone)').matches) return true;
   } catch {}

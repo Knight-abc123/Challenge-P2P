@@ -1,0 +1,36 @@
+{
+  "name": "challenge-p2p-desktop",
+  "version": "2.3.0",
+  "description": "Challenge-P2P Desktop (AppImage & Windows EXE)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:linux": "electron-builder --linux AppImage",
+    "dist:win": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "org.challengep2p.app",
+    "productName": "Challenge-P2P",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "preload.js", "desktop-mesh.js", "package.json"],
+    "extraResources": [
+      { "from": "../public", "to": "public" },
+      { "from": "../certs", "to": "certs" }
+    ],
+    "linux": {
+      "target": ["AppImage"],
+      "category": "Education",
+      "icon": "../public/icon-512.png",
+      "artifactName": "Challenge-P2P-${version}-x86_64.AppImage"
+    },
+    "win": {
+      "target": ["portable"],
+      "icon": "../public/icon-512.png",
+      "artifactName": "Challenge-P2P-${version}-portable.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  }
+}

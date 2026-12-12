@@ -208,7 +208,7 @@
     nostrRooms: new Map(),
 
     hasNativeMesh() {
-      return Boolean(window.AndroidBridge && typeof window.AndroidBridge.isMeshAvailable === 'function' && window.AndroidBridge.isMeshAvailable());
+      return Boolean((window.AndroidBridge || window.DesktopBridge) && typeof (window.AndroidBridge || window.DesktopBridge).isMeshAvailable === 'function' && (window.AndroidBridge || window.DesktopBridge).isMeshAvailable());
     },
 
     init(profile, liveMeta = {}) {
@@ -216,7 +216,7 @@
       this.lastLiveMeta = liveMeta || {};
 
       if (this.hasNativeMesh()) {
-        window.AndroidBridge.meshSetIdentity(profile.userId, profile.displayName || 'User', JSON.stringify(this.lastLiveMeta));
+        (window.AndroidBridge || window.DesktopBridge).meshSetIdentity(profile.userId, profile.displayName || 'User', JSON.stringify(this.lastLiveMeta));
         window.__onMeshPacket = raw => { try { this._deliverPacket(JSON.parse(raw)); } catch {} };
         window.__onMeshPeers = raw => {
           try {
@@ -235,7 +235,7 @@
     updateLiveMeta(profile, liveMeta = {}) {
       this.lastLiveMeta = liveMeta || {};
       if (this.hasNativeMesh()) {
-        window.AndroidBridge.meshSetIdentity(profile.userId, profile.displayName || 'User', JSON.stringify(this.lastLiveMeta));
+        (window.AndroidBridge || window.DesktopBridge).meshSetIdentity(profile.userId, profile.displayName || 'User', JSON.stringify(this.lastLiveMeta));
       }
     },
 
@@ -293,7 +293,7 @@
       markSeen(pkt.msgId);
 
       if (this.hasNativeMesh()) {
-        window.AndroidBridge.meshSend(JSON.stringify(pkt));
+        (window.AndroidBridge || window.DesktopBridge).meshSend(JSON.stringify(pkt));
       } else if (this.bc) {
         try { this.bc.postMessage(pkt); } catch {}
       }
@@ -307,7 +307,7 @@
 
     getNearbyPeers() {
       if (!this.hasNativeMesh()) return [];
-      try { return JSON.parse(window.AndroidBridge.getMeshPeers() || '[]'); } catch { return []; }
+      try { return JSON.parse((window.AndroidBridge || window.DesktopBridge).getMeshPeers() || '[]'); } catch { return []; }
     },
 
     onEvent(fn) {

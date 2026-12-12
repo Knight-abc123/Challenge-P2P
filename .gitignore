@@ -9,3 +9,5 @@ android-apk/res/raw/server_cert.pem
 *.apk
 *.log
 .DS_Store
+electron/node_modules/
+electron/dist/

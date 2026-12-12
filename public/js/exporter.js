@@ -73,9 +73,9 @@
 
     const dataUrl = canvas.toDataURL('image/jpeg', 0.94);
     const filename = `${safeName(res.challengeName)}_results.jpg`;
-    if (window.AndroidBridge && typeof window.AndroidBridge.saveDownload === 'function') {
+    if ((window.AndroidBridge || window.DesktopBridge) && typeof (window.AndroidBridge || window.DesktopBridge).saveDownload === 'function') {
       const b64 = dataUrl.split(',')[1];
-      window.AndroidBridge.saveDownload(filename, 'image/jpeg', b64);
+      (window.AndroidBridge || window.DesktopBridge).saveDownload(filename, 'image/jpeg', b64);
     } else {
       const a = document.createElement('a');
       a.href = dataUrl;
@@ -108,8 +108,8 @@
       </tr>`).join('')}</tbody></table></body></html>`;
 
     const title = `${safeName(res.challengeName)}_results`;
-    if (window.AndroidBridge && typeof window.AndroidBridge.printHtml === 'function') {
-      window.AndroidBridge.printHtml(title, html);
+    if ((window.AndroidBridge || window.DesktopBridge) && typeof (window.AndroidBridge || window.DesktopBridge).printHtml === 'function') {
+      (window.AndroidBridge || window.DesktopBridge).printHtml(title, html);
     } else {
       const w = window.open('', '_blank');
       if (w) {
