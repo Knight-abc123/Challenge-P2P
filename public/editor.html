@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Editor &mdash; Challenge-P2P</title>
+  <meta name="theme-color" content="#09090b" />
+  <meta name="color-scheme" content="light dark" />
+  <script>(function(){var p=localStorage.getItem('themePref')||'auto',c=localStorage.getItem('contrastPref')||'standard',a=localStorage.getItem('disableAnimations')==='1'?'1':'0',t=(p==='light'||p==='dark')?p:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),bg=({light:{standard:'#f4f4f6',high:'#ffffff',soft:'#ecebe7'},dark:{standard:'#09090b',high:'#000000',soft:'#18181b'}}[t][c]||'#09090b'),d=document.documentElement;d.setAttribute('data-theme',t);d.setAttribute('data-contrast',c);d.setAttribute('data-no-anim',a);d.style.backgroundColor=bg;try{if(window.AndroidBridge&&typeof window.AndroidBridge.setSystemBarsColor==='function')window.AndroidBridge.setSystemBarsColor(bg,t==='dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="top-bar-wrap">
+    <div class="top-pill">
+      <div class="top-left">
+        <a href="/challenges" class="icon-btn" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></a>
+        <h1 class="top-title" id="editorTopTitle">Challenge Editor</h1>
+      </div>
+      <div class="top-actions">
+        <a href="/settings" class="icon-btn" aria-label="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <div id="mcqEditorContainer" class="editor-grid">
+      <section class="panel-card">
+        <div class="panel-title-row">
+          <div class="nav-pills" id="mcqTabSelector">
+            <button type="button" class="nav-pill active" data-tab="single">Single Choice</button>
+            <button type="button" class="nav-pill" data-tab="multiple">Multiple Answers</button>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:0.55rem;cursor:pointer;">
+            <span style="font-size:0.82rem;font-weight:700;">x2 Double Points</span>
+            <span class="toggle-switch"><input type="checkbox" id="mcqDoubleToggle" /><span class="toggle-slider"></span></span>
+          </label>
+        </div>
+
+        <label class="field-label" for="mcqQuestion">Question</label>
+        <input id="mcqQuestion" type="text" class="input-box" placeholder="Type your MCQ question..." />
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:0.9rem;flex-wrap:wrap;gap:0.4rem;">
+          <label class="field-label" style="margin:0;">Choices (Pick <span id="answerRuleLabel">1 correct answer</span>)</label>
+          <span id="multiCountLabel" style="font-size:0.75rem;font-weight:700;color:var(--text-muted);display:none;">Selected: 0 (Min 2, Max 3)</span>
+        </div>
+        <div class="choices-builder">
+          <div class="choice-input-wrap is-correct" data-choice="A"><span class="choice-letter">A</span><input id="cA" type="text" placeholder="Choice A" /><button type="button" class="correct-toggle" data-choice="A">Correct</button></div>
+          <div class="choice-input-wrap" data-choice="B"><span class="choice-letter">B</span><input id="cB" type="text" placeholder="Choice B" /><button type="button" class="correct-toggle" data-choice="B">Mark</button></div>
+          <div class="choice-input-wrap" data-choice="C"><span class="choice-letter">C</span><input id="cC" type="text" placeholder="Choice C (optional)" /><button type="button" class="correct-toggle" data-choice="C">Mark</button></div>
+          <div class="choice-input-wrap" data-choice="D"><span class="choice-letter">D</span><input id="cD" type="text" placeholder="Choice D (optional)" /><button type="button" class="correct-toggle" data-choice="D">Mark</button></div>
+        </div>
+        <div id="mcqRuleHint" style="display:none;margin-top:0.5rem;font-size:0.78rem;color:#ef4444;font-weight:700;"></div>
+
+        <div class="builder-meta-row">
+          <div class="meta-inputs">
+            <div class="mini-field"><label class="field-label" for="mcqPoints">Max Points</label><input id="mcqPoints" type="number" min="1" step="50" class="input-box" value="1000" /></div>
+            <div class="mini-field"><label class="field-label" for="mcqDuration">Duration (sec)</label><input id="mcqDuration" type="number" min="3" max="300" class="input-box" value="20" /></div>
+          </div>
+          <button id="saveMcqBtn" type="button" class="btn btn-primary" disabled>Save Question</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="quizEditorContainer" class="editor-grid" style="display:none;">
+      <section class="panel-card">
+        <div class="panel-title-row"><h2 class="panel-title">Written Quiz Question</h2><span class="badge badge-quiz">Teacher Manual Correction</span></div>
+        <label class="field-label" for="quizQuestion">Question / Problem Prompt</label>
+        <textarea id="quizQuestion" rows="3" class="input-box" placeholder="Enter question prompt..."></textarea>
+        <label class="field-label" for="quizModelAnswer" style="margin-top:0.9rem;">Model Answer</label>
+        <textarea id="quizModelAnswer" rows="4" class="input-box" placeholder="Enter reference model answer..."></textarea>
+        <div class="builder-meta-row">
+          <div class="meta-inputs"><div class="mini-field"><label class="field-label" for="quizMarks">Marks per Question</label><input id="quizMarks" type="number" min="1" max="100" class="input-box" value="1" /></div></div>
+          <button id="saveQuizBtn" type="button" class="btn btn-primary" disabled>Save Question</button>
+        </div>
+      </section>
+    </div>
+
+    <section class="questions-list-section">
+      <div class="panel-title-row">
+        <h2 class="panel-title">Questions in Challenge (<span id="qCount">0</span>)</h2>
+        <span style="font-size:0.8rem;color:var(--text-muted);">Modify questions inline without disturbing your draft above</span>
+      </div>
+      <div id="questionsList"></div>
+    </section>
+  </main>
+
+  <div class="floating-next-bar"><button id="nextBtn" type="button" class="btn btn-primary btn-lg" disabled>Next &rarr;</button></div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left-links"><span>v2.0-p2p</span><a class="btn btn-secondary btn-sm" href="https://FaresFares.org" target="_blank" rel="noopener noreferrer" style="padding:0.25rem 0.65rem;font-size:0.75rem;">FaresFares.org</a><a class="footer-link" href="/install">Install App</a></div>
+      <div class="footer-controls"><button id="scaleMinusBtn" class="ctrl-btn">-</button><button id="scalePlusBtn" class="ctrl-btn">+</button></div>
+    </div>
+  </footer>
+
+  <div id="nextModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 class="modal-title">Finalize Challenge</h2>
+      <label class="field-label" for="challengeNameInput">Enter challenge name:</label>
+      <input id="challengeNameInput" type="text" class="input-box" placeholder="e.g. Science Review" />
+      <div id="quizTimerWrap" style="display:none;margin-top:1rem;">
+        <label class="field-label" for="quizDurationSelect">Total Quiz Duration:</label>
+        <select id="quizDurationSelect" class="input-box">
+          <option value="300">5 Minutes (00:05:00)</option><option value="600">10 Minutes (00:10:00)</option><option value="900" selected>15 Minutes (00:15:00)</option>
+          <option value="1200">20 Minutes (00:20:00)</option><option value="1800">30 Minutes (00:30:00)</option><option value="2700">45 Minutes (00:45:00)</option>
+          <option value="3600">1 Hour (01:00:00)</option><option value="5400">1.5 Hours (01:30:00)</option>
+        </select>
+      </div>
+      <label class="field-label" style="margin-top:1rem;">Access Type:</label>
+      <div id="editorVisSelector" class="visibility-pills">
+        <button type="button" class="vis-pill active" data-pub="0">Registered Students</button>
+        <button type="button" class="vis-pill" data-pub="1">Public Mesh + 6-Digit Code</button>
+      </div>
+      <div class="modal-actions">
+        <button id="nextCancelBtn" type="button" class="btn btn-secondary">Cancel</button>
+        <button id="saveChallengeBtn" type="button" class="btn btn-secondary" disabled>Save</button>
+        <button id="beginChallengeBtn" type="button" class="btn btn-primary" disabled>Begin challenge</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/p2p.js"></script>
+  <script src="/js/common.js"></script>
+  <script>
+    initDisplayControls();
+    initNoorAiAssistant({ role: 'teacher', initialVisible: true });
+    requireP2PProfile('teacher');
+    const Store = ChallengeP2P.Store;
+    const params = new URLSearchParams(location.search);
+    const editingChallengeId = params.get('id'), isImported = params.get('imported') === '1';
+    let challengeType = params.get('type') === 'quiz' ? 'quiz' : 'mcq';
+    let questions = [], challengeName = '', quizDurationSec = 900, isPublicStart = false, inlineEditIndex = null, mcqTab = 'single', selectedCorrect = ['A'];
+
+    const mcqTabSelector = document.getElementById('mcqTabSelector'), mcqDoubleToggle = document.getElementById('mcqDoubleToggle');
+    const answerRuleLabel = document.getElementById('answerRuleLabel'), multiCountLabel = document.getElementById('multiCountLabel'), mcqRuleHint = document.getElementById('mcqRuleHint');
+    const mcqQuestion = document.getElementById('mcqQuestion'), cInputs = { A: document.getElementById('cA'), B: document.getElementById('cB'), C: document.getElementById('cC'), D: document.getElementById('cD') };
+    const mcqPoints = document.getElementById('mcqPoints'), mcqDuration = document.getElementById('mcqDuration'), saveMcqBtn = document.getElementById('saveMcqBtn');
+    const quizQuestion = document.getElementById('quizQuestion'), quizModelAnswer = document.getElementById('quizModelAnswer'), quizMarks = document.getElementById('quizMarks'), saveQuizBtn = document.getElementById('saveQuizBtn');
+    const quizTimerWrap = document.getElementById('quizTimerWrap'), quizDurationSelect = document.getElementById('quizDurationSelect');
+    attachDynamicInputSizing(mcqQuestion);
+
+    function applyChallengeTypeUI() {
+      const isQuiz = challengeType === 'quiz';
+      document.getElementById('editorTopTitle').textContent = isQuiz ? 'Full Quiz Editor' : 'MCQ Challenge Editor';
+      document.getElementById('mcqEditorContainer').style.display = isQuiz ? 'none' : 'grid';
+      document.getElementById('quizEditorContainer').style.display = isQuiz ? 'grid' : 'none';
+      quizTimerWrap.style.display = isQuiz ? 'block' : 'none';
+      if (!isQuiz) moveGlideIndicator(mcqTabSelector);
+    }
+
+    mcqDoubleToggle.addEventListener('change', () => {
+      const base = mcqTab === 'multiple' ? 1500 : 1000, cur = Number(mcqPoints.value) || base;
+      if (mcqDoubleToggle.checked && cur === base) mcqPoints.value = String(base * 2);
+      else if (!mcqDoubleToggle.checked && cur === base * 2) mcqPoints.value = String(base);
+    });
+
+    mcqTabSelector.querySelectorAll('.nav-pill').forEach(btn => btn.addEventListener('click', () => {
+      mcqTab = btn.dataset.tab;
+      mcqTabSelector.querySelectorAll('.nav-pill').forEach(x => x.classList.toggle('active', x === btn));
+      moveGlideIndicator(mcqTabSelector);
+      if (mcqTab === 'single') { answerRuleLabel.textContent = '1 correct answer'; multiCountLabel.style.display = 'none'; if (selectedCorrect.length > 1) selectedCorrect = [selectedCorrect[0]]; mcqPoints.value = mcqDoubleToggle.checked ? '2000' : '1000'; }
+      else { answerRuleLabel.textContent = '2 or 3 correct answers'; multiCountLabel.style.display = 'inline'; mcqPoints.value = mcqDoubleToggle.checked ? '3000' : '1500'; }
+      syncMcqToggles(); validateMcq();
+    }));
+
+    function syncMcqToggles() {
+      document.querySelectorAll('#mcqEditorContainer .choice-input-wrap').forEach(wrap => {
+        const isCorr = selectedCorrect.includes(wrap.dataset.choice);
+        wrap.classList.toggle('is-correct', isCorr); wrap.querySelector('.correct-toggle').textContent = isCorr ? 'Correct' : 'Mark';
+      });
+      multiCountLabel.textContent = `Selected: ${selectedCorrect.length} (Min 2, Max 3)`;
+    }
+
+    document.querySelectorAll('#mcqEditorContainer .choice-input-wrap .correct-toggle').forEach(btn => btn.addEventListener('click', () => {
+      const c = btn.dataset.choice;
+      if (mcqTab === 'multiple') {
+        if (selectedCorrect.includes(c)) selectedCorrect = selectedCorrect.filter(x => x !== c);
+        else if (selectedCorrect.length < 3) selectedCorrect.push(c);
+        else showToast('Maximum 3 correct answers allowed', true);
+      } else selectedCorrect = [c];
+      syncMcqToggles(); validateMcq();
+    }));
+
+    function validateMcq() {
+      const filled = ['A', 'B', 'C', 'D'].filter(k => cInputs[k].value.trim() !== ''), hasQ = mcqQuestion.value.trim().length > 0;
+      let validCorrect = false, hint = '';
+      const correctFilled = selectedCorrect.filter(c => filled.includes(c)), incorrectFilledCount = filled.filter(c => !selectedCorrect.includes(c)).length;
+      if (mcqTab === 'multiple') {
+        if (correctFilled.length < 2 || correctFilled.length > 3) hint = 'Select 2 or 3 typed choices as correct answers.';
+        else if (incorrectFilledCount < 1) hint = 'You must have at least 1 incorrect answer typed in.';
+        else validCorrect = true;
+      } else {
+        if (correctFilled.length !== 1 || filled.length < 2 || incorrectFilledCount < 1) { if (hasQ && filled.length >= 2 && !correctFilled.length) hint = 'Mark one typed choice as Correct.'; }
+        else validCorrect = true;
+      }
+      mcqRuleHint.textContent = hint; mcqRuleHint.style.display = (hint && (hasQ || filled.length > 0)) ? 'block' : 'none';
+      saveMcqBtn.disabled = !(hasQ && filled.length >= 2 && validCorrect && Number(mcqPoints.value) > 0);
+    }
+    [mcqQuestion, mcqPoints, mcqDuration, ...Object.values(cInputs)].forEach(el => el.addEventListener('input', validateMcq));
+
+    saveMcqBtn.addEventListener('click', () => {
+      const choices = { A: cInputs.A.value.trim(), B: cInputs.B.value.trim(), C: cInputs.C.value.trim(), D: cInputs.D.value.trim() };
+      const filled = ['A', 'B', 'C', 'D'].filter(k => choices[k] !== ''), corr = selectedCorrect.filter(c => filled.includes(c));
+      questions.push({ id: ChallengeP2P.genId('q'), text: mcqQuestion.value.trim(), choices, correct: mcqTab === 'multiple' ? corr : corr[0], isMultiple: mcqTab === 'multiple', isDouble: mcqDoubleToggle.checked, maxPoints: Math.max(1, Number(mcqPoints.value) || 1000), duration: Math.max(3, Math.min(300, Number(mcqDuration.value) || 20)) });
+      mcqQuestion.value = ''; Object.values(cInputs).forEach(i => i.value = ''); mcqDoubleToggle.checked = false; selectedCorrect = ['A'];
+      mcqPoints.value = mcqTab === 'multiple' ? '1500' : '1000'; mcqDuration.value = '20';
+      syncMcqToggles(); validateMcq(); renderQuestionsList(); showToast('Question added');
+    });
+
+    function validateQuiz() { saveQuizBtn.disabled = !(quizQuestion.value.trim().length > 0 && Number(quizMarks.value) >= 1); }
+    quizQuestion.addEventListener('input', validateQuiz); quizMarks.addEventListener('input', validateQuiz);
+    saveQuizBtn.addEventListener('click', () => {
+      questions.push({ id: ChallengeP2P.genId('q'), text: quizQuestion.value.trim(), modelAnswer: quizModelAnswer.value.trim(), maxMarks: Math.max(1, Number(quizMarks.value) || 1) });
+      quizQuestion.value = ''; quizModelAnswer.value = ''; quizMarks.value = '1'; validateQuiz(); renderQuestionsList(); showToast('Written quiz question added');
+    });
+
+    const questionsListEl = document.getElementById('questionsList'), qCountEl = document.getElementById('qCount'), nextBtn = document.getElementById('nextBtn');
+    function renderQuestionsList() {
+      qCountEl.textContent = questions.length; nextBtn.disabled = questions.length < 1;
+      if (!questions.length) { questionsListEl.innerHTML = '<div class="empty-state">No questions added yet.</div>'; return; }
+      questionsListEl.innerHTML = questions.map((q, idx) => {
+        if (inlineEditIndex === idx) {
+          if (challengeType === 'quiz') {
+            return `<div class="question-block" style="border-color:var(--text);background:var(--surface);"><div class="panel-title-row"><span class="q-num">Editing #${idx + 1}</span></div><label class="field-label">Question Prompt</label><textarea id="inQText" rows="2" class="input-box">${escapeHtml(q.text)}</textarea><label class="field-label" style="margin-top:0.65rem;">Model Answer</label><textarea id="inQModel" rows="3" class="input-box">${escapeHtml(q.modelAnswer || '')}</textarea><div class="builder-meta-row"><div class="mini-field"><label class="field-label">Marks</label><input id="inQMarks" type="number" min="1" max="100" class="input-box" value="${q.maxMarks || 1}" /></div><div style="display:flex;gap:0.5rem;"><button type="button" class="btn btn-secondary btn-sm in-cancel-btn">Cancel</button><button type="button" class="btn btn-primary btn-sm in-save-quiz-btn" data-idx="${idx}">Save Changes</button></div></div></div>`;
+          }
+          const corrArr = Array.isArray(q.correct) ? [...q.correct] : [q.correct];
+          return `<div class="question-block" style="border-color:var(--text);background:var(--surface);"><div class="panel-title-row"><span class="q-num">Editing #${idx + 1}</span><label style="display:inline-flex;align-items:center;gap:0.5rem;cursor:pointer;"><span style="font-size:0.78rem;font-weight:700;">x2 Double Points</span><span class="toggle-switch"><input type="checkbox" id="inQDouble" ${q.isDouble ? 'checked' : ''} /><span class="toggle-slider"></span></span></label></div><label class="field-label">Question</label><input id="inQText" type="text" class="input-box" value="${escapeHtml(q.text)}" /><div class="choices-builder" style="margin-top:0.65rem;">${['A', 'B', 'C', 'D'].map(k => `<div class="choice-input-wrap in-choice-wrap ${corrArr.includes(k) ? 'is-correct' : ''}" data-choice="${k}"><span class="choice-letter">${k}</span><input id="inQC_${k}" type="text" value="${escapeHtml(q.choices?.[k] || '')}" placeholder="Choice ${k}" /><button type="button" class="correct-toggle in-corr-toggle" data-choice="${k}">${corrArr.includes(k) ? 'Correct' : 'Mark'}</button></div>`).join('')}</div><div id="inRuleHint" style="display:none;margin-top:0.4rem;font-size:0.76rem;color:#ef4444;font-weight:700;"></div><div class="builder-meta-row"><div class="meta-inputs"><div class="mini-field"><label class="field-label">Max Points</label><input id="inQPoints" type="number" min="1" class="input-box" value="${q.maxPoints || 1000}" /></div><div class="mini-field"><label class="field-label">Duration (s)</label><input id="inQDur" type="number" min="3" max="300" class="input-box" value="${q.duration || 20}" /></div></div><div style="display:flex;gap:0.5rem;"><button type="button" class="btn btn-secondary btn-sm in-cancel-btn">Cancel</button><button type="button" class="btn btn-primary btn-sm in-save-mcq-btn" data-idx="${idx}">Save Changes</button></div></div></div>`;
+        }
+        if (challengeType === 'quiz') {
+          return `<div class="question-block"><div class="q-block-top"><div class="q-block-left"><span class="q-num">#${idx + 1}</span><span class="q-text-preview">${escapeHtml(q.text)}</span></div><div class="q-block-actions"><span class="badge badge-quiz">${q.maxMarks || 1} mark${(q.maxMarks || 1) === 1 ? '' : 's'}</span><button type="button" class="btn btn-secondary btn-sm edit-q-btn" data-idx="${idx}">Modify</button><button type="button" class="btn btn-secondary btn-sm del-q-btn" data-idx="${idx}">Delete</button></div></div><div style="margin-top:0.65rem;padding-top:0.5rem;border-top:1px solid var(--border);font-size:0.84rem;color:var(--text-secondary);"><strong>Model Answer:</strong> <span>${escapeHtml(q.modelAnswer || '(Not provided)')}</span></div></div>`;
+        }
+        const corrArr = Array.isArray(q.correct) ? q.correct : [q.correct];
+        return `<div class="question-block"><div class="q-block-top"><div class="q-block-left"><span class="q-num">#${idx + 1}</span>${q.isDouble ? '<span class="badge" style="background:var(--accent);color:var(--accent-text);">x2</span>' : ''}${q.isMultiple ? '<span class="badge">Multi</span>' : ''}<span class="q-text-preview">${escapeHtml(q.text)}</span></div><div class="q-block-actions"><span class="badge">${q.maxPoints} pts</span><button type="button" class="btn btn-secondary btn-sm edit-q-btn" data-idx="${idx}">Modify</button><button type="button" class="btn btn-secondary btn-sm del-q-btn" data-idx="${idx}">Delete</button></div></div><div class="q-choices-rows"><div class="q-choices-line"><div class="q-choice-cell ${corrArr.includes('A') ? 'correct' : ''}"><strong>A:</strong> <span>${escapeHtml(q.choices?.A || '')}</span> ${corrArr.includes('A') ? '&#10003;' : ''}</div><div class="q-line-sep"></div><div class="q-choice-cell ${corrArr.includes('B') ? 'correct' : ''}"><strong>B:</strong> <span>${escapeHtml(q.choices?.B || '')}</span> ${corrArr.includes('B') ? '&#10003;' : ''}</div></div>${(q.choices?.C || q.choices?.D) ? `<div class="q-choices-line"><div class="q-choice-cell ${corrArr.includes('C') ? 'correct' : ''}"><strong>C:</strong> <span>${q.choices.C ? escapeHtml(q.choices.C) : '<em style="color:var(--text-muted)">Optional</em>'}</span> ${corrArr.includes('C') ? '&#10003;' : ''}</div><div class="q-line-sep"></div><div class="q-choice-cell ${corrArr.includes('D') ? 'correct' : ''}"><strong>D:</strong> <span>${q.choices.D ? escapeHtml(q.choices.D) : '<em style="color:var(--text-muted)">Optional</em>'}</span> ${corrArr.includes('D') ? '&#10003;' : ''}</div></div>` : ''}</div></div>`;
+      }).join('');
+
+      questionsListEl.querySelectorAll('.del-q-btn').forEach(b => b.onclick = () => { const i = Number(b.dataset.idx); questions.splice(i, 1); if (inlineEditIndex === i) inlineEditIndex = null; else if (inlineEditIndex !== null && inlineEditIndex > i) inlineEditIndex--; renderQuestionsList(); });
+      questionsListEl.querySelectorAll('.edit-q-btn').forEach(b => b.onclick = () => { inlineEditIndex = Number(b.dataset.idx); renderQuestionsList(); });
+      questionsListEl.querySelectorAll('.in-cancel-btn').forEach(b => b.onclick = () => { inlineEditIndex = null; renderQuestionsList(); });
+      questionsListEl.querySelectorAll('.in-save-quiz-btn').forEach(b => b.onclick = () => {
+        const i = Number(b.dataset.idx), text = document.getElementById('inQText').value.trim();
+        if (!text) return showToast('Question prompt required', true);
+        questions[i] = { ...questions[i], text, modelAnswer: document.getElementById('inQModel').value.trim(), maxMarks: Math.max(1, parseInt(document.getElementById('inQMarks').value, 10) || 1) };
+        inlineEditIndex = null; renderQuestionsList(); showToast('Question updated');
+      });
+
+      if (inlineEditIndex !== null && challengeType === 'mcq') {
+        const q = questions[inlineEditIndex], isMulti = Boolean(q.isMultiple);
+        let inCorr = Array.isArray(q.correct) ? [...q.correct] : [q.correct];
+        const validateInline = () => {
+          const ch = { A: document.getElementById('inQC_A').value.trim(), B: document.getElementById('inQC_B').value.trim(), C: document.getElementById('inQC_C').value.trim(), D: document.getElementById('inQC_D').value.trim() };
+          const filled = ['A', 'B', 'C', 'D'].filter(k => ch[k] !== ''), corrF = inCorr.filter(c => filled.includes(c)), inc = filled.filter(c => !inCorr.includes(c)).length;
+          const hint = document.getElementById('inRuleHint'), saveB = questionsListEl.querySelector('.in-save-mcq-btn'), hasQ = document.getElementById('inQText').value.trim().length > 0;
+          let ok = false, msg = '';
+          if (isMulti) { if (corrF.length < 2 || corrF.length > 3) msg = 'Pick 2 or 3 typed choices as correct.'; else if (inc < 1) msg = 'At least 1 incorrect choice must be typed in.'; else ok = hasQ && filled.length >= 3; }
+          else { if (corrF.length !== 1 || inc < 1) msg = 'Pick 1 correct and >=1 incorrect.'; else ok = hasQ && filled.length >= 2; }
+          hint.textContent = msg; hint.style.display = msg ? 'block' : 'none'; if (saveB) saveB.disabled = !ok;
+        };
+        questionsListEl.querySelectorAll('.in-corr-toggle').forEach(btn => btn.onclick = () => {
+          const c = btn.dataset.choice;
+          if (isMulti) { inCorr = inCorr.includes(c) ? inCorr.filter(x => x !== c) : (inCorr.length < 3 ? [...inCorr, c] : inCorr); } else inCorr = [c];
+          questionsListEl.querySelectorAll('.in-choice-wrap').forEach(w => { const on = inCorr.includes(w.dataset.choice); w.classList.toggle('is-correct', on); w.querySelector('.in-corr-toggle').textContent = on ? 'Correct' : 'Mark'; });
+          validateInline();
+        });
+        ['inQText', 'inQC_A', 'inQC_B', 'inQC_C', 'inQC_D'].forEach(id => document.getElementById(id)?.addEventListener('input', validateInline));
+        validateInline();
+        const saveB = questionsListEl.querySelector('.in-save-mcq-btn');
+        if (saveB) saveB.onclick = () => {
+          const i = Number(saveB.dataset.idx);
+          const ch = { A: document.getElementById('inQC_A').value.trim(), B: document.getElementById('inQC_B').value.trim(), C: document.getElementById('inQC_C').value.trim(), D: document.getElementById('inQC_D').value.trim() };
+          const filled = ['A', 'B', 'C', 'D'].filter(k => ch[k] !== ''), corr = inCorr.filter(c => filled.includes(c));
+          questions[i] = { ...questions[i], text: document.getElementById('inQText').value.trim(), choices: ch, correct: isMulti ? corr : corr[0], isDouble: Boolean(document.getElementById('inQDouble').checked), maxPoints: Math.max(1, Number(document.getElementById('inQPoints').value) || 1000), duration: Math.max(3, Math.min(300, Number(document.getElementById('inQDur').value) || 20)) };
+          inlineEditIndex = null; renderQuestionsList(); showToast('Question updated');
+        };
+      }
+    }
+
+    const nextModal = document.getElementById('nextModal'), challengeNameInput = document.getElementById('challengeNameInput');
+    const saveChallengeBtn = document.getElementById('saveChallengeBtn'), beginChallengeBtn = document.getElementById('beginChallengeBtn');
+    challengeNameInput.addEventListener('input', () => { const ok = challengeNameInput.value.trim().length >= 1; saveChallengeBtn.disabled = !ok; beginChallengeBtn.disabled = !ok; });
+    nextBtn.addEventListener('click', () => { challengeNameInput.value = challengeName; if (challengeType === 'quiz') quizDurationSelect.value = String(quizDurationSec || 900); saveChallengeBtn.disabled = !challengeName; beginChallengeBtn.disabled = !challengeName; nextModal.classList.add('open'); });
+    document.getElementById('nextCancelBtn').addEventListener('click', () => nextModal.classList.remove('open'));
+    nextModal.addEventListener('click', e => { if (e.target === nextModal) nextModal.classList.remove('open'); });
+    document.querySelectorAll('#editorVisSelector .vis-pill').forEach(btn => btn.addEventListener('click', () => { isPublicStart = btn.dataset.pub === '1'; document.querySelectorAll('#editorVisSelector .vis-pill').forEach(p => p.classList.toggle('active', p === btn)); }));
+
+    function persistChallengeLocally() {
+      const list = Store.getChallenges(), now = Date.now();
+      const chObj = { id: editingChallengeId || ChallengeP2P.genId('ch'), name: challengeNameInput.value.trim(), challengeType, quizDuration: challengeType === 'quiz' ? parseInt(quizDurationSelect.value, 10) : undefined, questions, createdAt: now, updatedAt: now };
+      const idx = list.findIndex(x => x.id === chObj.id);
+      if (idx !== -1) { chObj.createdAt = list[idx].createdAt; list[idx] = chObj; } else list.push(chObj);
+      Store.saveChallenges(list); sessionStorage.removeItem('importedChallengeDraft');
+      return chObj;
+    }
+    saveChallengeBtn.addEventListener('click', () => { persistChallengeLocally(); location.href = '/challenges'; });
+    beginChallengeBtn.addEventListener('click', () => {
+      const ch = persistChallengeLocally();
+      sessionStorage.setItem('cp2p_launch_session', JSON.stringify({ challenge: ch, isPublic: isPublicStart, groupId: null, groupName: null, allowedStudentIds: null }));
+      location.href = '/host';
+    });
+
+    if (editingChallengeId) {
+      const ch = Store.getChallenges().find(c => c.id === editingChallengeId);
+      if (ch) { challengeName = ch.name || ''; challengeType = ch.challengeType || 'mcq'; quizDurationSec = ch.quizDuration || 900; questions = Array.isArray(ch.questions) ? ch.questions : []; }
+    } else if (isImported) {
+      try { const d = JSON.parse(sessionStorage.getItem('importedChallengeDraft')); if (d) { challengeName = d.name || 'Imported Challenge'; challengeType = d.challengeType || 'mcq'; quizDurationSec = d.quizDuration || 900; questions = d.questions || []; showToast('Imported challenge loaded'); } } catch {}
+    }
+    applyChallengeTypeUI(); renderQuestionsList(); validateMcq(); validateQuiz();
+    setTimeout(() => moveGlideIndicator(mcqTabSelector), 30);
+  </script>
+</body>
+</html>

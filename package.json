@@ -1,0 +1,14 @@
+{
+  "name": "challenge-p2p",
+  "version": "2.0.0",
+  "description": "Open-source peer-to-peer live quiz & challenge platform",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.19.2",
+    "peer": "^1.0.2"
+  }
+}

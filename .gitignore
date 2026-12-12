@@ -1,0 +1,11 @@
+node_modules/
+.env
+certs/
+data/
+android-apk/build/
+android-apk/android.jar
+android-apk/res/raw/mesh_identity.p12
+android-apk/res/raw/server_cert.pem
+*.apk
+*.log
+.DS_Store

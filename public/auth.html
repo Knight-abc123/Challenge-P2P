@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Challenge-P2P</title>
+  <meta name="theme-color" content="#09090b" />
+  <meta name="color-scheme" content="light dark" />
+  <script>(function(){var p=localStorage.getItem('themePref')||'auto',c=localStorage.getItem('contrastPref')||'standard',a=localStorage.getItem('disableAnimations')==='1'?'1':'0',t=(p==='light'||p==='dark')?p:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),bg=({light:{standard:'#f4f4f6',high:'#ffffff',soft:'#ecebe7'},dark:{standard:'#09090b',high:'#000000',soft:'#18181b'}}[t][c]||'#09090b'),d=document.documentElement;d.setAttribute('data-theme',t);d.setAttribute('data-contrast',c);d.setAttribute('data-no-anim',a);d.style.backgroundColor=bg;try{if(window.AndroidBridge&&typeof window.AndroidBridge.setSystemBarsColor==='function')window.AndroidBridge.setSystemBarsColor(bg,t==='dark');}catch(e){}})();</script>
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png" />
+  <link rel="stylesheet" href="/css/style.css" />
+  <link rel="manifest" href="/manifest.json" />
+</head>
+<body>
+  <header class="top-bar-wrap">
+    <div class="top-pill">
+      <div class="top-left">
+        <h1 class="top-title" style="padding-left:0.5rem;">Challenge-P2P</h1>
+      </div>
+      <div class="top-actions">
+        <a href="/privacy" class="btn btn-secondary btn-sm">Privacy</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container" style="justify-content:center;">
+    <section class="auth-card" style="text-align:center;">
+      <span class="badge" style="margin-bottom:0.5rem;">Peer-to-Peer Mesh &bull; No Accounts</span>
+      <h2 style="margin:0 0 0.4rem;">Welcome to Challenge-P2P</h2>
+      <p style="margin:0 0 1.2rem;font-size:0.88rem;color:var(--text-secondary);">
+        Enter a Display Name (editable anytime) and choose your role.
+      </p>
+
+      <div class="auth-field" style="text-align:left;">
+        <label class="field-label" for="p2pDisplayName">Display Name</label>
+        <input id="p2pDisplayName" type="text" maxlength="48" class="input-box" placeholder="e.g. Alex Carter" />
+      </div>
+
+      <div class="auth-field" style="text-align:left;">
+        <label class="field-label">Your Unique 16-Character User ID</label>
+        <div class="link-copy-box" style="margin:0;">
+          <input id="p2pUserIdBox" type="text" readonly style="font-weight:700;letter-spacing:0.06em;" />
+          <button id="copyUidBtn" type="button" class="btn btn-secondary btn-sm">Copy</button>
+        </div>
+      </div>
+
+      <div id="onboardingErr" class="error-msg-box" style="display:none;">Please enter a Display Name first.</div>
+
+      <div class="role-choices-grid" style="margin-top:1.15rem;">
+        <button type="button" class="role-choice-btn" id="enterTeacherBtn">
+          <span class="role-choice-title">Teacher</span>
+          <span class="role-choice-sub">Create &amp; host P2P quizzes</span>
+        </button>
+        <button type="button" class="role-choice-btn" id="enterStudentBtn">
+          <span class="role-choice-title">Student</span>
+          <span class="role-choice-sub">Join mesh games &amp; track points</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left-links">
+        <span>v2.0-p2p</span>
+        <a class="btn btn-secondary btn-sm" href="https://FaresFares.org" target="_blank" rel="noopener noreferrer" style="padding:0.25rem 0.65rem;font-size:0.75rem;">FaresFares.org</a>
+      </div>
+      <div class="footer-controls">
+        <button id="scaleMinusBtn" class="ctrl-btn">-</button>
+        <button id="scalePlusBtn" class="ctrl-btn">+</button>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/p2p.js"></script>
+  <script src="/js/common.js"></script>
+  <script>
+    initDisplayControls();
+    const profile = ChallengeP2P.getProfile();
+    const nameInp = document.getElementById('p2pDisplayName');
+    const uidBox = document.getElementById('p2pUserIdBox');
+    const errBox = document.getElementById('onboardingErr');
+
+    nameInp.value = profile.displayName || '';
+    uidBox.value = profile.userId;
+
+    const params = new URLSearchParams(location.search);
+    if (profile.displayName && profile.role && params.get('choose') !== '1') {
+      location.replace(profile.role === 'student' ? '/student' : '/challenges');
+    }
+
+    document.getElementById('copyUidBtn').addEventListener('click', async () => {
+      await navigator.clipboard.writeText(uidBox.value).catch(() => {});
+      showToast('User ID copied!');
+    });
+
+    function enterAs(role) {
+      const clean = nameInp.value.trim();
+      if (!clean) { errBox.style.display = 'block'; return; }
+      ChallengeP2P.updateDisplayName(clean);
+      ChallengeP2P.setRole(role);
+      location.replace(role === 'student' ? '/student' : '/challenges');
+    }
+
+    document.getElementById('enterTeacherBtn').addEventListener('click', () => enterAs('teacher'));
+    document.getElementById('enterStudentBtn').addEventListener('click', () => enterAs('student'));
+  </script>
+</body>
+</html>

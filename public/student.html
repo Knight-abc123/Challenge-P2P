@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Challenge-P2P &mdash; Student</title>
+  <meta name="theme-color" content="#09090b" />
+  <meta name="color-scheme" content="light dark" />
+  <script>(function(){var p=localStorage.getItem('themePref')||'auto',c=localStorage.getItem('contrastPref')||'standard',a=localStorage.getItem('disableAnimations')==='1'?'1':'0',t=(p==='light'||p==='dark')?p:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'),bg=({light:{standard:'#f4f4f6',high:'#ffffff',soft:'#ecebe7'},dark:{standard:'#09090b',high:'#000000',soft:'#18181b'}}[t][c]||'#09090b'),d=document.documentElement;d.setAttribute('data-theme',t);d.setAttribute('data-contrast',c);d.setAttribute('data-no-anim',a);d.style.backgroundColor=bg;try{if(window.AndroidBridge&&typeof window.AndroidBridge.setSystemBarsColor==='function')window.AndroidBridge.setSystemBarsColor(bg,t==='dark');}catch(e){}})();</script>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="top-bar-wrap">
+    <div class="top-pill">
+      <div class="top-left">
+        <a id="studentHomeBtn" href="/student" class="icon-btn" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></a>
+        <h1 class="top-title">Challenge-P2P</h1>
+      </div>
+      <div class="top-actions">
+        <button id="studentExitBtn" type="button" class="btn btn-secondary btn-sm" style="display:none;">Exit</button>
+        <button id="notifBellBtn" class="icon-btn" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="notifBadge" class="notif-badge">0</span></button>
+        <a href="/settings?role=student" class="icon-btn" aria-label="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></a>
+        <div id="notifDropdown" class="notif-dropdown"><div class="notif-header"><span>Notifications</span><button id="notifClearBtn" type="button" class="btn btn-secondary btn-sm">Clear</button></div><div id="notifList" class="notif-list"></div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <section id="studentHomeView" class="gallery-stage">
+      <div class="live-center-card" style="text-align:center;">
+        <div id="studentDisconnectBanner" class="error-msg-box" style="display:none;"></div>
+
+        <div class="scoreboard-hero">
+          <span id="sbName" class="scoreboard-name">Student</span>
+          <span class="scoreboard-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2.6"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="13 6 19 12 13 18"/></svg></span>
+          <div style="display:flex;gap:1.25rem;flex-wrap:wrap;text-align:left;">
+            <div><div id="sbPoints" class="scoreboard-pts">0 MCQ Points</div><div style="font-size:0.72rem;color:var(--text-muted);font-weight:600;">Multiple-choice score</div></div>
+            <div style="border-left:1px solid var(--border);padding-left:1.25rem;"><div id="sbQuizMarks" class="scoreboard-pts">0 Quiz Marks</div><div style="font-size:0.72rem;color:var(--text-muted);font-weight:600;">Written quiz evaluation</div></div>
+          </div>
+        </div>
+
+        <div style="margin-bottom:1.25rem;display:flex;gap:0.5rem;justify-content:center;flex-wrap:wrap;">
+          <a href="/leaderboard?role=student" class="btn btn-secondary btn-sm">View Leaderboard</a>
+          <a href="/history?role=student" class="btn btn-secondary btn-sm">History</a>
+          <a href="/results?role=student" class="btn btn-secondary btn-sm">Quiz Results</a>
+        </div>
+
+        <div class="panel-card" style="margin-bottom:1.4rem;text-align:left;padding:1rem 1.15rem;">
+          <div class="panel-title-row" style="margin-bottom:0.5rem;">
+            <div>
+              <h3 style="margin:0;font-size:0.95rem;font-weight:700;">Points per Teacher</h3>
+              <p style="margin:0.15rem 0 0;font-size:0.76rem;color:var(--text-muted);">Points earned in each teacher's mesh challenges.</p>
+            </div>
+            <button id="addTeacherBtn" type="button" class="btn btn-secondary btn-sm">+ Add Teacher</button>
+          </div>
+          <div id="teacherPointsBreakdown" style="display:flex;flex-direction:column;gap:0.5rem;margin-top:0.75rem;"></div>
+        </div>
+
+        <div id="joinButtonsContainer" style="display:flex;flex-direction:column;gap:0.65rem;max-width:27.5rem;margin:0 auto 1.5rem;"></div>
+
+        <div style="max-width:27.5rem;margin:0 auto;padding-top:1.15rem;border-top:1px solid var(--border);">
+          <label class="field-label" for="publicCodeInput">Have a 6-digit Public Mesh Code?</label>
+          <div style="display:flex;gap:0.5rem;">
+            <input id="publicCodeInput" type="text" inputmode="numeric" maxlength="6" class="input-box" placeholder="Enter 6-digit code" style="text-align:center;font-weight:700;letter-spacing:0.16em;" />
+            <button id="joinPublicBtn" type="button" class="btn btn-primary" disabled>Join</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="studentGameView" class="live-center-card" style="display:none;"></section>
+  </main>
+
+  <div id="doubleOverlay" class="double-overlay"><div class="double-badge-anim">x2 points!</div><div class="double-sub-anim">Double Points Question</div></div>
+
+  <div id="studentChatPanel" class="floating-chat-panel">
+    <div class="chat-panel-header">
+      <div class="chat-teacher-frame"><span id="stChatTeacherName">Teacher</span><span id="stChatStatus" class="status-active">Active</span></div>
+      <button id="closeStudentChatBtn" type="button" class="btn btn-secondary btn-sm" style="padding:0.28rem 0.55rem;">Close</button>
+    </div>
+    <div id="studentChatList" class="chat-messages-scroll"><div style="color:var(--text-muted);font-size:0.8rem;text-align:center;padding:1rem 0;">Messages from your teacher will appear here.</div></div>
+    <div>
+      <div class="chat-input-bar">
+        <textarea id="stChatInput" rows="1" maxlength="350" class="chat-textarea" placeholder="Message teacher..."></textarea>
+        <button id="stSendChatBtn" type="button" class="chat-send-btn"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+      </div>
+      <div id="stChatCounter" class="chat-char-counter" style="display:none;">350</div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left-links"><span>v2.0-p2p</span><a class="btn btn-secondary btn-sm" href="https://FaresFares.org" target="_blank" rel="noopener noreferrer" style="padding:0.25rem 0.65rem;font-size:0.75rem;">FaresFares.org</a><a class="footer-link" href="/install">Install App</a></div>
+      <div class="footer-controls"><button id="scaleMinusBtn" class="ctrl-btn">-</button><button id="scalePlusBtn" class="ctrl-btn">+</button></div>
+    </div>
+  </footer>
+
+  <div id="addTeacherModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 class="modal-title">Join Teacher's Mesh</h2>
+      <p class="modal-sub">Enter a teacher's unique 16-character ID to sync challenges and leaderboards.</p>
+      <label class="field-label" for="extraTeacherCodeInput">16-Character Teacher ID:</label>
+      <input id="extraTeacherCodeInput" type="text" maxlength="16" class="input-box" placeholder="e.g. A7K9M2P4X8Q3R5T1" style="text-transform:uppercase;letter-spacing:0.06em;" />
+      <div class="modal-actions"><button id="cancelAddTeacherBtn" type="button" class="btn btn-secondary">Cancel</button><button id="confirmAddTeacherBtn" type="button" class="btn btn-primary">Add Teacher</button></div>
+    </div>
+  </div>
+
+  <script src="/js/p2p.js"></script>
+  <script src="/js/common.js"></script>
+  <script>
+    initDisplayControls();
+    initNoorAiAssistant({ role: 'student', initialVisible: true });
+    const Store = ChallengeP2P.Store;
+    const profile = requireP2PProfile('student');
+    initNotifications({ onNotificationClick(chId) { if (chId) location.href = `/results?role=student&id=${encodeURIComponent(chId)}`; } });
+
+    let openChallenges = [], studentState = null, finishedState = null, soloSession = null, multiAnswerPicks = [];
+    let lastLbKey = '', lastMascotBreakdownKey = '', lastMascotFinishKey = '', renderedPodiumKey = '', mascotStreak = 0, mascotPrevRank = null, mascotPrevPoints = null, mascotActiveSessionId = '';
+    let quizAutosaveInterval = null, unreadChatCount = 0;
+    const studentChatMessages = [];
+
+    const publicCodeInput = document.getElementById('publicCodeInput'), joinPublicBtn = document.getElementById('joinPublicBtn');
+    const homeView = document.getElementById('studentHomeView'), gameView = document.getElementById('studentGameView');
+    const doubleOverlay = document.getElementById('doubleOverlay'), studentExitBtn = document.getElementById('studentExitBtn'), disconnectBanner = document.getElementById('studentDisconnectBanner');
+    const studentChatPanel = document.getElementById('studentChatPanel'), studentChatList = document.getElementById('studentChatList'), stChatInput = document.getElementById('stChatInput'), stSendChatBtn = document.getElementById('stSendChatBtn'), stChatCounter = document.getElementById('stChatCounter');
+
+    let chatFooterBtn = null, chatUnreadBadge = null;
+    function formatTimeRemaining(sec) { const s = Math.max(0, Number(sec) || 0); return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
+    function resetMascotTracking() { renderedPodiumKey = ''; mascotStreak = 0; mascotPrevRank = null; mascotPrevPoints = null; mascotActiveSessionId = ''; if (window.__mascot?.resetSession) window.__mascot.resetSession(); }
+    function syncChatBadge() { if (!chatUnreadBadge) return; chatUnreadBadge.textContent = unreadChatCount > 9 ? '9+' : String(unreadChatCount); chatUnreadBadge.classList.toggle('show', unreadChatCount > 0); }
+
+    (function attachChatBtn() {
+      const fc = document.querySelector('.footer-controls');
+      if (!fc || document.getElementById('footerChatBtn')) return;
+      const sep = document.createElement('span'); sep.className = 'footer-divider'; sep.id = 'chatFooterDivider'; sep.style.display = 'none';
+      chatFooterBtn = document.createElement('button'); chatFooterBtn.id = 'footerChatBtn'; chatFooterBtn.type = 'button'; chatFooterBtn.className = 'ctrl-btn'; chatFooterBtn.style.cssText = 'display:none;position:relative;';
+      chatFooterBtn.innerHTML = `<svg viewBox="0 0 24 24" width="15" height="15" stroke="currentColor" fill="none" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span id="chatUnreadBadge" class="chat-unread-badge">0</span>`;
+      fc.appendChild(sep); fc.appendChild(chatFooterBtn); chatUnreadBadge = document.getElementById('chatUnreadBadge');
+      chatFooterBtn.onclick = () => { if (chatFooterBtn.disabled) return; studentChatPanel.classList.toggle('open'); if (studentChatPanel.classList.contains('open')) { unreadChatCount = 0; syncChatBadge(); stChatInput.focus(); studentChatList.scrollTop = studentChatList.scrollHeight; } };
+    })();
+
+    document.getElementById('closeStudentChatBtn').onclick = () => studentChatPanel.classList.remove('open');
+    stChatInput.oninput = () => {
+      stChatInput.style.height = 'auto'; stChatInput.style.height = Math.min(110, stChatInput.scrollHeight) + 'px';
+      const left = 350 - stChatInput.value.length;
+      stChatCounter.style.display = left <= 25 ? 'block' : 'none';
+      if (left <= 25) stChatCounter.textContent = `${left} character${left === 1 ? '' : 's'} left`;
+    };
+
+    function renderStudentChatMessages() {
+      if (!studentChatMessages.length) { studentChatList.innerHTML = '<div style="color:var(--text-muted);font-size:0.8rem;text-align:center;padding:1rem 0;">Messages from your teacher will appear here.</div>'; return; }
+      studentChatList.innerHTML = studentChatMessages.map(m => `<div class="chat-msg-item"><div class="chat-msg-header"><span class="chat-sender-badge ${m.isTeacher ? 'teacher' : ''}">${escapeHtml(m.senderName)}</span>${m.targetStudentId ? '<span class="chat-dm-tag">(Direct)</span>' : ''}${!m.isTeacher ? `<span class="chat-ack-tag ${m.delivered ? 'delivered' : ''}">${m.delivered ? '&#10003;&#10003; Delivered' : '&#10003; Sent'}</span>` : ''}</div><div class="chat-msg-text">${escapeHtml(m.text)}</div></div>`).join('');
+      studentChatList.scrollTop = studentChatList.scrollHeight;
+    }
+
+    const client = new ChallengeP2P.StudentClient((type, payload) => {
+      if (type === 'student_live_list') { openChallenges = payload || []; renderHomeStatus(); }
+      else if (type === 'teacher_synced') { renderHomeStatus(); }
+      else if (type === 'student_state') { studentState = payload; renderStudentGame(); }
+      else if (type === 'tick') {
+        const t = document.getElementById('studentTimer');
+        if (t && payload.timeLeft !== undefined) t.textContent = studentState?.challengeType === 'quiz' ? formatTimeRemaining(payload.timeLeft) : payload.timeLeft;
+        const ap = document.getElementById('autoPilotCountdown');
+        if (ap && payload.autoPilotSecondsLeft !== undefined && payload.autoPilotSecondsLeft !== null) ap.textContent = payload.autoPilotSecondsLeft;
+      } else if (type === 'disconnected_from_challenge') {
+        clearInterval(quizAutosaveInterval); doubleOverlay.classList.remove('active'); studentState = null; finishedState = null; studentChatPanel.classList.remove('open');
+        disconnectBanner.textContent = payload.message || 'Disconnected.'; disconnectBanner.style.display = 'block'; showToast(disconnectBanner.textContent, true);
+        renderStudentGame();
+      } else if (type === 'chat_message') {
+        studentChatMessages.push({ ...payload, delivered: false }); renderStudentChatMessages();
+        if (payload.isTeacher) {
+          client.send('chat_ack', { msgId: payload.msgId });
+          if (studentState?.active && studentState.joined && !studentChatPanel.classList.contains('open')) { unreadChatCount++; syncChatBadge(); showToast(`${payload.senderName}: ${payload.text.slice(0, 42)}`); }
+        }
+      } else if (type === 'chat_ack') { const msg = studentChatMessages.find(m => m.msgId === payload.msgId); if (msg) { msg.delivered = true; renderStudentChatMessages(); } }
+      else if (type === 'game_cancelled') { clearInterval(quizAutosaveInterval); doubleOverlay.classList.remove('active'); studentState = null; finishedState = null; studentChatPanel.classList.remove('open'); renderStudentGame(); showToast('Challenge ended by host.'); }
+      else if (type === 'game_finished') { clearInterval(quizAutosaveInterval); if (studentState?.joined) finishedState = payload; studentState = null; renderHomeStatus(); renderStudentGame(); }
+      else if (type === 'error_msg') showToast(payload.message, true);
+    });
+    if (profile) client.init();
+
+    function sendStudentChat() {
+      const txt = stChatInput.value.trim().slice(0, 350);
+      if (!txt || !studentState) return;
+      client.send('chat_message', { senderName: profile.displayName, text: txt });
+      stChatInput.value = ''; stChatInput.style.height = 'auto'; stChatCounter.style.display = 'none';
+    }
+    stSendChatBtn.onclick = sendStudentChat;
+    stChatInput.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendStudentChat(); } };
+
+    publicCodeInput.oninput = () => joinPublicBtn.disabled = !/^\d{6}$/.test(publicCodeInput.value.trim());
+    joinPublicBtn.onclick = () => { disconnectBanner.style.display = 'none'; client.joinByCode(publicCodeInput.value.trim()); };
+
+    document.getElementById('addTeacherBtn').onclick = () => { document.getElementById('extraTeacherCodeInput').value = ''; document.getElementById('addTeacherModal').classList.add('open'); };
+    document.getElementById('cancelAddTeacherBtn').onclick = () => document.getElementById('addTeacherModal').classList.remove('open');
+    document.getElementById('confirmAddTeacherBtn').onclick = async () => {
+      const code = document.getElementById('extraTeacherCodeInput').value.trim().toUpperCase();
+      if (code.length !== 16) return showToast('Teacher ID must be 16 characters', true);
+      const btn = document.getElementById('confirmAddTeacherBtn'); btn.disabled = true;
+      try {
+        await client.connectToTeacher(code, 'student_register_teacher');
+        document.getElementById('addTeacherModal').classList.remove('open');
+        showToast('Teacher added!'); renderHomeStatus();
+      } catch (err) { showToast(err.message, true); } finally { btn.disabled = false; }
+    };
+
+    function exitStudentSession() {
+      clearInterval(quizAutosaveInterval);
+      if (soloSession) { soloSession = null; history.replaceState(null, '', '/student'); renderStudentGame(); return; }
+      client.send('student_exit', {}); studentState = null; finishedState = null; studentChatPanel.classList.remove('open');
+      renderStudentGame();
+    }
+    studentExitBtn.onclick = exitStudentSession;
+    document.getElementById('studentHomeBtn').onclick = e => { if (soloSession || studentState?.joined) { e.preventDefault(); exitStudentSession(); } };
+
+    function renderSoloView() {
+      if (window.__noorAi) window.__noorAi.setVisible(false);
+      studentExitBtn.style.display = 'inline-flex'; homeView.style.display = 'none'; gameView.style.display = 'block';
+      const q = soloSession.questions[soloSession.idx], isQuiz = soloSession.challengeType === 'quiz', isLast = soloSession.idx === soloSession.questions.length - 1;
+      if (window.__mascot) window.__mascot.setVisible(!isQuiz);
+
+      if (isQuiz) {
+        gameView.innerHTML = `<div class="question-stage-header"><span class="badge badge-quiz">Quiz Solo Practice &bull; Q${soloSession.idx + 1}/${soloSession.questions.length}</span><span class="badge">${q.maxMarks || 1} Marks</span></div><div class="live-question-text">${escapeHtml(q.text)}</div><textarea id="soloWrittenInput" rows="5" class="input-box" placeholder="Write your answer...">${escapeHtml(soloSession.answers[q.id] || '')}</textarea><div style="display:flex;justify-content:space-between;margin-top:1.5rem;"><button id="soloPrevBtn" type="button" class="btn btn-secondary" ${soloSession.idx === 0 ? 'disabled' : ''}>&larr; Prev</button><button id="soloNextBtn" type="button" class="btn btn-primary">${isLast ? 'Submit Quiz' : 'Next &rarr;'}</button></div>`;
+      } else {
+        const isMulti = Boolean(q.isMultiple), activeLetters = ['A', 'B', 'C', 'D'].filter(k => q.choices?.[k]), cur = soloSession.answers[q.id] || [];
+        gameView.innerHTML = `<div class="question-stage-header"><span class="badge">MCQ Solo Practice &bull; Q${soloSession.idx + 1}/${soloSession.questions.length}</span>${isMulti ? '<span class="badge">Multi-Answer</span>' : ''}</div><div class="live-question-text">${escapeHtml(q.text)}</div><div class="live-choices-grid">${activeLetters.map(k => `<button type="button" class="live-choice-btn solo-choice-btn ${cur.includes(k) ? 'selected' : ''}" data-choice="${k}"><span class="choice-letter">${k}</span><span>${escapeHtml(q.choices[k])}</span></button>`).join('')}</div><div style="display:flex;justify-content:space-between;margin-top:1.5rem;"><button id="soloPrevBtn" type="button" class="btn btn-secondary" ${soloSession.idx === 0 ? 'disabled' : ''}>&larr; Prev</button><button id="soloNextBtn" type="button" class="btn btn-primary">${isLast ? 'Submit' : 'Next &rarr;'}</button></div>`;
+        gameView.querySelectorAll('.solo-choice-btn').forEach(btn => btn.onclick = () => {
+          const pick = btn.dataset.choice;
+          if (isMulti) { let arr = soloSession.answers[q.id] || []; arr = arr.includes(pick) ? arr.filter(x => x !== pick) : [...arr, pick]; soloSession.answers[q.id] = arr; }
+          else soloSession.answers[q.id] = [pick];
+          renderSoloView();
+        });
+      }
+      document.getElementById('soloPrevBtn').onclick = () => { if (isQuiz) soloSession.answers[q.id] = document.getElementById('soloWrittenInput').value; if (soloSession.idx > 0) { soloSession.idx--; renderSoloView(); } };
+      document.getElementById('soloNextBtn').onclick = () => {
+        if (isQuiz) soloSession.answers[q.id] = document.getElementById('soloWrittenInput').value;
+        if (!isLast) { soloSession.idx++; renderSoloView(); return; }
+        let totalScore = 0, correctCount = 0, wrongQuestions = [];
+        const hist = Store.getStudentHistory();
+        if (isQuiz) {
+          const totalMarks = soloSession.questions.reduce((a, x) => a + Math.max(1, Number(x.maxMarks) || 1), 0);
+          hist.unshift({ id: ChallengeP2P.genId('sol'), challengeId: soloSession.id, challengeName: soloSession.name, challengeType: 'quiz', finishedAt: Date.now(), points: 0, totalMarks, totalQuestions: soloSession.questions.length, quizQuestions: soloSession.questions.map((x, i) => ({ id: x.id, questionNumber: i + 1, text: x.text, modelAnswer: x.modelAnswer || '', maxMarks: x.maxMarks || 1, studentAnswer: soloSession.answers[x.id] || '' })), sessionMode: 'solo' });
+        } else {
+          soloSession.questions.forEach((x, i) => {
+            const corr = Array.isArray(x.correct) ? x.correct : [x.correct], picks = soloSession.answers[x.id] || [];
+            const ok = x.isMultiple ? (picks.length === corr.length && picks.every(p => corr.includes(p))) : corr.includes(picks[0]);
+            if (ok) { totalScore += (Number(x.maxPoints) || 1000); correctCount++; }
+            else wrongQuestions.push({ questionNumber: i + 1, questionText: x.text, chosen: picks.join(', ') || 'No answer', correct: corr.join(', ') });
+          });
+          hist.unshift({ id: ChallengeP2P.genId('sol'), challengeId: soloSession.id, challengeName: soloSession.name, challengeType: 'mcq', finishedAt: Date.now(), rank: 1, totalParticipants: 1, points: totalScore, correctCount, totalQuestions: soloSession.questions.length, wrongQuestions, sessionMode: 'solo' });
+        }
+        Store.saveStudentHistory(hist);
+        const snapName = soloSession.name, snapType = soloSession.challengeType, snapId = soloSession.id, snapTotalQ = soloSession.questions.length;
+        soloSession = null;
+        finishedState = { challengeId: snapId, challengeName: snapName, challengeType: snapType, isSolo: true, totalScore, correctCount, totalQuestions: snapTotalQ, top5: [{ id: profile.userId, name: profile.displayName, rank: 1, points: totalScore, correctCount }] };
+        renderStudentGame();
+      };
+    }
+
+    function updateChatState() {
+      const cBtn = document.getElementById('footerChatBtn'), cDiv = document.getElementById('chatFooterDivider'), inLive = Boolean(studentState?.active && studentState.joined && !finishedState);
+      if (cBtn && cDiv) { cBtn.style.display = inLive ? 'inline-flex' : 'none'; cDiv.style.display = inLive ? 'inline-block' : 'none'; }
+      if (!inLive) { studentChatPanel.classList.remove('open'); return; }
+      document.getElementById('stChatTeacherName').textContent = studentState.teacherName || 'Teacher';
+      const canOpenChat = studentState.challengeType === 'quiz' || (studentState.status !== 'question' && studentState.status !== 'double_anim');
+      if (!canOpenChat) studentChatPanel.classList.remove('open');
+      if (cBtn) cBtn.disabled = !canOpenChat;
+      stChatInput.disabled = !canOpenChat; stSendChatBtn.disabled = !canOpenChat;
+    }
+
+    function animateTop5Points(top5) {
+      const els = top5.map((p, i) => ({ el: document.getElementById(`st_lb_pts_${i}`), from: p.prevPoints || 0, to: p.points || 0, disconnected: Boolean(p.disconnected) })).filter(x => x.el && !x.disconnected);
+      if (isAnimationsDisabled()) { els.forEach(x => x.el.textContent = `${x.to} pts`); return; }
+      const start = performance.now();
+      function frame(now) {
+        const t = Math.min(1, (now - start) / 1100), eased = 1 - Math.pow(1 - t, 3);
+        els.forEach(x => x.el.textContent = `${Math.round(x.from + (x.to - x.from) * eased)} pts`);
+        if (t < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function renderStudentGame() {
+      clearInterval(quizAutosaveInterval);
+      const emojis = { 1: String.fromCodePoint(0x1F947), 2: String.fromCodePoint(0x1F948), 3: String.fromCodePoint(0x1F949) };
+      if (soloSession) { updateChatState(); renderSoloView(); return; }
+      updateChatState();
+
+      if (finishedState) {
+        if (window.__noorAi) window.__noorAi.setVisible(false);
+        doubleOverlay.classList.remove('active'); studentExitBtn.style.display = 'none'; homeView.style.display = 'none'; gameView.style.display = 'block';
+        const isQuizFin = finishedState.challengeType === 'quiz';
+        if (window.__mascot) window.__mascot.setVisible(!isQuizFin);
+        const finKey = `${finishedState.challengeId}_${finishedState.isSolo ? 'solo' : 'live'}`;
+        if (!isQuizFin && lastMascotFinishKey !== finKey && window.__mascot?.react) {
+          lastMascotFinishKey = finKey;
+          const meEntry = (finishedState.top5 || []).find(p => p.id === profile.userId);
+          const acc = (finishedState.correctCount ?? meEntry?.correctCount ?? 0) / Math.max(1, finishedState.totalQuestions || 1);
+          window.__mascot.react(acc >= 0.8 ? 'end_great' : (acc >= 0.5 ? 'end_good' : 'end_try'), { key: finKey, force: true }, 5500);
+        }
+        if (!isQuizFin && !finishedState.isSolo) {
+          if (renderedPodiumKey !== finKey) {
+            renderedPodiumKey = finKey;
+            window.renderPodiumAndLeaderboard(gameView, finishedState, {
+              isHost: false, myStudentId: profile.userId,
+              actionsHtml: `<a href="/history?role=student" class="btn btn-secondary">View History</a><button id="backToHomeBtn" type="button" class="btn btn-primary">Return Home</button>`
+            });
+            document.getElementById('backToHomeBtn').onclick = () => { finishedState = null; studentState = null; lastMascotFinishKey = ''; renderedPodiumKey = ''; renderStudentGame(); };
+          }
+          return;
+        }
+        gameView.innerHTML = `<div style="text-align:center;"><span class="badge">${isQuizFin ? 'Quiz Submitted' : 'Solo Practice Complete'}</span><h2 style="margin:0.75rem 0 0.4rem;">${escapeHtml(finishedState.challengeName)}</h2>${isQuizFin ? '<p style="color:var(--text-secondary);">Saved for teacher grading.</p>' : `<p style="font-weight:800;font-size:1.3rem;">${finishedState.totalScore} pts (${finishedState.correctCount}/${finishedState.totalQuestions})</p>`}<div style="display:flex;justify-content:center;gap:0.65rem;margin-top:1.25rem;"><a href="/history?role=student" class="btn btn-secondary">View History</a><button id="backToHomeBtn" type="button" class="btn btn-primary">Return Home</button></div></div>`;
+        document.getElementById('backToHomeBtn').onclick = () => { finishedState = null; studentState = null; renderStudentGame(); };
+        return;
+      }
+
+      if (!studentState?.active || !studentState.joined) {
+        if (window.__mascot) window.__mascot.setVisible(false); resetMascotTracking();
+        if (window.__noorAi) window.__noorAi.setVisible(true);
+        doubleOverlay.classList.remove('active'); studentExitBtn.style.display = 'none'; homeView.style.display = 'flex'; gameView.style.display = 'none';
+        renderHomeStatus(); return;
+      }
+
+      if (window.__noorAi) window.__noorAi.setVisible(false);
+      const isQuiz = studentState.challengeType === 'quiz';
+      if (window.__mascot) window.__mascot.setVisible(!isQuiz);
+      disconnectBanner.style.display = 'none'; studentExitBtn.style.display = 'inline-flex'; homeView.style.display = 'none'; gameView.style.display = 'block';
+      if (studentState.sessionId && mascotActiveSessionId !== studentState.sessionId) { resetMascotTracking(); mascotActiveSessionId = studentState.sessionId; }
+      doubleOverlay.classList.toggle('active', studentState.status === 'double_anim');
+      if (!isQuiz && studentState.status === 'double_anim' && window.__mascot?.react) window.__mascot.react('double_anim', { key: 'dbl_' + studentState.questionIndex, force: true }, 2600);
+
+      if (studentState.status === 'lobby') {
+        if (!isQuiz && window.__mascot?.react) window.__mascot.react('lobby', { key: 'lobby_' + studentState.sessionId }, 3600);
+        gameView.innerHTML = `<div style="text-align:center;padding:1.5rem 0.5rem;"><span class="badge badge-live">Connected</span><h2 style="margin:0.9rem 0 0.4rem;">You're in, ${escapeHtml(profile.displayName)}!</h2><p style="color:var(--text-secondary);">Waiting for <strong>${escapeHtml(studentState.teacherName)}</strong> to start <strong>${escapeHtml(studentState.challengeName)}</strong>...</p><p style="margin-top:1rem;font-weight:700;">${studentState.participantCount} participant${studentState.participantCount === 1 ? '' : 's'} in lobby</p></div>`;
+      } else if (studentState.status === 'question' || studentState.status === 'double_anim') {
+        if (isQuiz) {
+          const qList = studentState.questions || [], saved = studentState.savedQuizAnswers || {}, isSub = Boolean(studentState.quizSubmitted);
+          gameView.innerHTML = `<div class="question-stage-header"><div><span class="badge badge-quiz">Full Quiz</span> <span class="badge">${qList.length} Questions</span></div><div id="studentTimer" class="timer-ring">${formatTimeRemaining(studentState.timeLeft)}</div></div><h2 style="margin:0 0 0.35rem;">${escapeHtml(studentState.challengeName)}</h2><div style="display:flex;flex-direction:column;gap:1rem;">${qList.map((q, idx) => `<div class="panel-card" style="padding:1rem;"><div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;"><strong>Question ${idx + 1}</strong><span class="badge badge-quiz">${q.maxMarks} Mark${q.maxMarks === 1 ? '' : 's'}</span></div><div style="font-weight:700;margin-bottom:0.65rem;">${escapeHtml(q.text)}</div><textarea rows="4" class="input-box live-quiz-textarea" data-qid="${escapeHtml(q.id)}" ${isSub ? 'readonly' : ''} placeholder="Type your answer...">${escapeHtml(saved[q.id] || '')}</textarea></div>`).join('')}</div>${isSub ? '<div class="panel-card" style="text-align:center;margin-top:1.25rem;"><h3>Quiz Submitted &#10003;</h3></div>' : '<button id="submitLiveQuizBtn" type="button" class="btn btn-primary btn-lg" style="width:100%;margin-top:1.25rem;">Submit Quiz</button>'}`;
+          if (!isSub) {
+            const collect = () => { const m = {}; document.querySelectorAll('.live-quiz-textarea').forEach(tx => m[tx.dataset.qid] = tx.value); return m; };
+            document.querySelectorAll('.live-quiz-textarea').forEach(tx => tx.addEventListener('paste', e => { const p = (e.clipboardData || window.clipboardData).getData('text') || ''; if (p.length > 60) { e.preventDefault(); tx.value = ''; client.send('quiz_paste_flag', {}); } }));
+            quizAutosaveInterval = setInterval(() => client.send('quiz_autosave', { answers: collect() }), 10000);
+            document.getElementById('submitLiveQuizBtn').onclick = () => { client.send('quiz_submit', { answers: collect() }); clearInterval(quizAutosaveInterval); };
+          }
+          return;
+        }
+        const q = studentState.question, answered = Boolean(studentState.myAnswer), isMulti = Boolean(q.isMultiple), activeChoices = ['A', 'B', 'C', 'D'].filter(k => q.choices?.[k]);
+        gameView.innerHTML = `<div class="question-stage-header"><div><span class="badge">Q${studentState.questionIndex + 1} / ${studentState.totalQuestions}</span>${q.isDouble ? ' <span class="badge" style="background:var(--accent);color:var(--accent-text);">x2 Points</span>' : ''}${isMulti ? ' <span class="badge">Select 2-3</span>' : ''}</div><div id="studentTimer" class="timer-ring">${studentState.timeLeft}</div></div><div class="live-question-text" style="font-size:${getDynamicFontSize(q.text, 'question')};">${escapeHtml(q.text)}</div>${answered ? `<div style="text-align:center;padding:1.6rem 0.75rem;background:var(--surface-2);border-radius:var(--radius-md);border:1px solid var(--border);"><h3>Answer Locked In (${escapeHtml(Array.isArray(studentState.myAnswer) ? studentState.myAnswer.join(', ') : studentState.myAnswer)})</h3><p style="color:var(--text-muted);margin:0;">Waiting for others...</p></div>` : `<div class="live-choices-grid">${activeChoices.map(k => `<button type="button" class="live-choice-btn student-ans-btn ${isMulti && multiAnswerPicks.includes(k) ? 'selected' : ''}" data-choice="${k}" style="font-size:${getDynamicFontSize(q.choices[k], 'choice')};"><span class="choice-letter">${k}</span><span>${escapeHtml(q.choices[k])}</span></button>`).join('')}</div>${isMulti ? '<button id="submitMultiBtn" type="button" class="btn btn-primary btn-lg" style="width:100%;margin-top:1rem;">Lock In Selected Answers</button>' : ''}`}`;
+        if (!answered) {
+          if (isMulti) {
+            gameView.querySelectorAll('.student-ans-btn').forEach(btn => btn.onclick = () => { const c = btn.dataset.choice; if (multiAnswerPicks.includes(c)) multiAnswerPicks = multiAnswerPicks.filter(x => x !== c); else if (multiAnswerPicks.length < 3) multiAnswerPicks.push(c); else showToast('Maximum 3 answers', true); btn.classList.toggle('selected', multiAnswerPicks.includes(c)); });
+            document.getElementById('submitMultiBtn').onclick = () => { if (multiAnswerPicks.length < 2) return showToast('Select at least 2 answers', true); client.send('student_answer', { choice: multiAnswerPicks }); multiAnswerPicks = []; };
+          } else {
+            gameView.querySelectorAll('.student-ans-btn').forEach(btn => btn.onclick = () => client.send('student_answer', { choice: btn.dataset.choice }));
+          }
+        }
+      } else if (studentState.status === 'breakdown') {
+        const res = studentState.myRoundResult, me = studentState.me, bdKey = `q${studentState.questionIndex}`;
+        if (!isQuiz && lastMascotBreakdownKey !== bdKey && window.__mascot?.react) {
+          lastMascotBreakdownKey = bdKey;
+          if (res.isCorrect) { mascotStreak++; window.__mascot.react(mascotStreak >= 2 ? 'streak' : 'correct', { streak: mascotStreak, key: bdKey, force: true }, 3600); }
+          else { mascotStreak = 0; window.__mascot.react(res.choice ? 'wrong' : 'timeout', { key: bdKey, force: true }, 3500); }
+        }
+        const apHtml = studentState.hostAway && studentState.autoPilotSecondsLeft !== null
+          ? `<div style="margin-top:1rem;"><span class="badge" style="background:var(--surface-2);border:1px solid var(--border);">Host away &bull; Next in <span id="autoPilotCountdown">${studentState.autoPilotSecondsLeft}</span>s</span></div>`
+          : '';
+        gameView.innerHTML = `<div style="text-align:center;padding:1.6rem 0.65rem;"><span class="badge">${res.isCorrect ? 'Correct!' : (res.choice ? 'Incorrect' : 'Time Up')}</span><h2 style="margin:0.9rem 0 0.4rem;">+${res.earned || 0} pts</h2><p style="color:var(--text-secondary);">Correct Answer: <strong>${escapeHtml(studentState.correctChoice || '')}</strong></p>${me ? `<p style="margin-top:0.9rem;font-weight:700;">Total: ${me.points} pts &bull; Rank #${me.rank}</p>` : ''}${apHtml}</div>`;
+      } else if (studentState.status === 'leaderboard') {
+        const lb = studentState.leaderboard, me = studentState.me, lbKey = studentState.questionIndex + '_' + lb.top5.map(x => `${x.id}:${x.points}`).join(',');
+        if (!isQuiz && me && window.__mascot?.react) {
+          const curPts = Number(me.points) || 0, delta = curPts - (mascotPrevPoints || 0);
+          window.__mascot.react(mascotPrevRank !== null && me.rank > mascotPrevRank ? 'lb_dip' : (me.rank <= 3 ? 'lb_podium' : 'lb_rise'), { rank: me.rank, delta: Math.max(0, delta), key: 'lb_' + studentState.questionIndex, force: true }, 4000);
+          mascotPrevPoints = curPts; mascotPrevRank = me.rank;
+        }
+        const apHtml = studentState.hostAway && studentState.autoPilotSecondsLeft !== null
+          ? `<div style="text-align:center;margin-top:1rem;"><span class="badge" style="background:var(--surface-2);border:1px solid var(--border);">Host away &bull; Next question in <span id="autoPilotCountdown">${studentState.autoPilotSecondsLeft}</span>s</span></div>`
+          : '';
+        gameView.innerHTML = `<div class="question-stage-header"><h2 style="margin:0;">Top 5 Leaderboard</h2>${me ? `<span class="badge">You: #${me.rank} &bull; ${me.points} pts</span>` : ''}</div><div class="leaderboard-list">${lb.top5.map((p, idx) => `<div class="lb-row rank-${p.rank}"><div class="lb-left"><span class="lb-rank">${p.disconnected ? '&mdash;' : (emojis[p.rank] || `#${p.rank}`)}</span><span class="lb-name">${escapeHtml(p.name)} ${p.id === profile.userId ? '(You)' : ''}</span>${(!p.disconnected && (p.streak || 0) >= 3) ? `<span class="lb-streak-badge">&#128293; ${p.streak}</span>` : ''}</div><span id="st_lb_pts_${idx}" class="lb-points">${p.disconnected ? '<span class="status-disconnected">Disconnected</span>' : `${p.prevPoints} pts`}</span></div>`).join('')}</div>${apHtml}`;
+        if (lastLbKey !== lbKey) { lastLbKey = lbKey; animateTop5Points(lb.top5); }
+      }
+    }
+
+    function renderHomeStatus() {
+      const teachers = Store.getStudentTeachers();
+      document.getElementById('sbName').textContent = profile.displayName || 'Student';
+      document.getElementById('sbPoints').textContent = `${teachers.reduce((s, t) => s + (t.points || 0), 0)} MCQ Points`;
+      document.getElementById('sbQuizMarks').textContent = `${teachers.reduce((s, t) => s + (t.quizMarks || 0), 0)} Quiz Marks`;
+
+      const breakdownEl = document.getElementById('teacherPointsBreakdown');
+      breakdownEl.innerHTML = !teachers.length ? '<div style="font-size:0.82rem;color:var(--text-muted);padding:0.5rem 0;">No teachers joined yet. Tap "+ Add Teacher" using their 16-character ID.</div>' : teachers.map(t => `<div class="roster-item" style="padding:0.65rem 0.9rem;"><div style="min-width:0;"><div style="font-weight:700;font-size:0.9rem;">${escapeHtml(t.teacherName)}</div><div style="font-size:0.74rem;color:var(--text-muted);">ID: ${escapeHtml(t.teacherId)}</div></div><div style="display:flex;align-items:center;gap:0.6rem;"><div style="font-weight:800;font-size:0.88rem;">${t.points || 0} pts &bull; ${t.quizMarks || 0} marks</div><button type="button" class="btn btn-secondary btn-sm unregister-teacher-btn" data-tid="${escapeHtml(t.teacherId)}" style="color:#ef4444;">Leave</button></div></div>`).join('');
+      breakdownEl.querySelectorAll('.unregister-teacher-btn').forEach(btn => btn.onclick = () => { client.leaveTeacher(btn.dataset.tid); showToast('Unregistered from teacher.'); renderHomeStatus(); });
+
+      const jc = document.getElementById('joinButtonsContainer');
+      jc.innerHTML = !openChallenges.length ? `<button type="button" class="btn btn-primary btn-lg" disabled>Join challenge</button><span style="font-size:0.84rem;color:var(--text-muted);">No live mesh challenge open right now.</span>` : openChallenges.map(s => {
+        const canClick = s.status === 'lobby' || s.challengeType === 'quiz';
+        return `<button type="button" class="btn btn-primary btn-lg join-session-btn" data-tid="${escapeHtml(s.teacherId)}" data-code="${escapeHtml(s.publicCode || '')}" ${!canClick ? 'disabled' : ''}>Join ${escapeHtml(s.challengeName)} &mdash; ${escapeHtml(s.teacherName)}</button>`;
+      }).join('');
+      jc.querySelectorAll('.join-session-btn').forEach(btn => btn.onclick = () => btn.dataset.code ? client.joinByCode(btn.dataset.code) : client.joinTeacherSession(btn.dataset.tid));
+    }
+
+    const soloId = new URLSearchParams(location.search).get('solo');
+    if (soloId) { const snap = Store.getSoloCache()[soloId]; if (snap) { soloSession = { ...snap, idx: 0, answers: {} }; renderStudentGame(); } }
+    renderHomeStatus();
+  </script>
+</body>
+</html>

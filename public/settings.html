@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Settings &mdash; Challenge-P2P</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="top-bar-wrap">
+    <div class="top-pill">
+      <div class="top-left">
+        <a id="settingsHomeBtn" href="/challenges" class="icon-btn" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></a>
+        <h1 class="top-title">Settings</h1>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container"><div id="settingsStage" class="settings-stack"></div></main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-left-links"><span>v2.0-p2p</span><a class="btn btn-secondary btn-sm" href="https://FaresFares.org" target="_blank" rel="noopener noreferrer" style="padding:0.25rem 0.65rem;font-size:0.75rem;">FaresFares.org</a><a class="footer-link" href="/install">Install App</a></div>
+      <div class="footer-controls"><button id="scaleMinusBtn" class="ctrl-btn">-</button><button id="scalePlusBtn" class="ctrl-btn">+</button></div>
+    </div>
+  </footer>
+
+  <div id="deleteAccountModal" class="modal-backdrop">
+    <div class="modal-card">
+      <h2 class="modal-title">Reset Local Data?</h2>
+      <p class="modal-sub">This permanently erases your local profile, challenges, and scores from this device.</p>
+      <div class="modal-actions">
+        <button id="cancelDeleteAcctBtn" type="button" class="btn btn-secondary">Cancel</button>
+        <button id="confirmDeleteAcctBtn" type="button" class="btn btn-primary" style="background:#ef4444;color:#fff;">Reset Permanently</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/p2p.js"></script>
+  <script src="/js/common.js"></script>
+  <script>
+    initDisplayControls();
+    const profile = ChallengeP2P.getProfile();
+    const isStudent = new URLSearchParams(location.search).get('role') === 'student' || profile.role === 'student';
+    document.getElementById('settingsHomeBtn').href = isStudent ? '/student' : '/challenges';
+
+    const pref = getThemePref(), contrast = getContrastPref(), scalePct = Math.round(getDisplayScale() * 100);
+    const noAnim = getDisableAnimations(), aiOn = localStorage.getItem('disableNoorAi') !== '1', companionOn = localStorage.getItem('hideMascot') !== '1';
+    const inAppOn = localStorage.getItem('inAppNotifsOff') !== '1', webPushOn = inAppOn && localStorage.getItem('webPushNotifsOff') !== '1';
+    const isAndroid = Boolean(window.AndroidBridge || /Android/i.test(navigator.userAgent || ''));
+    let meshInfo = '';
+    try { if (window.AndroidBridge?.getMeshStatus) { const s = JSON.parse(window.AndroidBridge.getMeshStatus()); meshInfo = `TLS: ${s.tlsReady ? 'Ready (port ' + s.tlsPort + ')' : 'Error: ' + s.lastError} &bull; UDP: ${s.udpReady ? 'Ready' : 'Off'} &bull; Peers: ${s.peerCount} &bull; Links: ${s.linkCount}`; } } catch {}
+
+    document.getElementById('settingsStage').innerHTML = `
+      <section class="panel-card">
+        <div class="panel-title-row"><h2 class="panel-title">Peer-to-Peer Identity</h2><span class="badge">${isStudent ? 'Student' : 'Teacher'}</span></div>
+        <label class="field-label" for="displayNameInput">Display Name (editable anytime)</label>
+        <div style="display:flex;gap:0.65rem;flex-wrap:wrap;margin-bottom:1rem;">
+          <input id="displayNameInput" type="text" maxlength="48" class="input-box" style="flex:1;" value="${escapeHtml(profile.displayName || '')}" />
+          <button id="saveNameBtn" type="button" class="btn btn-primary">Save Name</button>
+        </div>
+        <label class="field-label">Your 16-Character User ID</label>
+        <div class="link-copy-box" style="margin:0.25rem 0 0.9rem;">
+          <input id="settingsUserId" type="text" readonly value="${escapeHtml(profile.userId)}" style="font-weight:700;letter-spacing:0.06em;" />
+          <button id="copyUserIdBtn" type="button" class="btn btn-primary btn-sm">Copy</button>
+        </div>
+        ${meshInfo ? `<p style="font-size:0.78rem;color:var(--text-muted);margin:0 0 0.9rem;">Mesh Diagnostics: ${meshInfo}</p>` : ''}
+        <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+          <button id="switchRoleBtn" type="button" class="btn btn-secondary btn-sm">Switch to ${isStudent ? 'Teacher' : 'Student'}</button>
+          <button id="exportBackupBtn" type="button" class="btn btn-secondary btn-sm">Export Backup (.json)</button>
+          <button id="importBackupBtn" type="button" class="btn btn-secondary btn-sm">Restore Backup (.json)</button>
+          <input id="importBackupInput" type="file" accept=".json,application/json" style="display:none;" />
+          <button id="openDeleteModalBtn" type="button" class="btn btn-secondary btn-sm" style="color:#ef4444;border-color:rgba(239,68,68,0.4);">Reset Local Data</button>
+        </div>
+      </section>
+
+      <section class="panel-card">
+        <div class="panel-title-row"><h2 class="panel-title">NOOR-O</h2></div>
+        <div style="display:flex;flex-direction:column;gap:0.9rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;">
+            <div><strong style="font-size:0.9rem;display:block;">NOOR-O AI Assistant</strong><span style="font-size:0.78rem;color:var(--text-secondary);">Show floating NOOR-O assistant button.</span></div>
+            <label class="toggle-switch"><input type="checkbox" id="toggleNoorAi" ${aiOn ? 'checked' : ''} /><span class="toggle-slider"></span></label>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding-top:0.75rem;border-top:1px solid var(--border);">
+            <div><strong style="font-size:0.9rem;display:block;">NOOR-O Live Companion</strong><span style="font-size:0.78rem;color:var(--text-secondary);">Show NOOR-O companion during live MCQ challenges.</span></div>
+            <label class="toggle-switch"><input type="checkbox" id="toggleMascot" ${companionOn ? 'checked' : ''} /><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-card">
+        <div class="panel-title-row"><h2 class="panel-title">Display &amp; Theme</h2></div>
+        <div class="segmented-pills" id="themePrefPills">
+          <button type="button" class="nav-pill ${pref === 'auto' ? 'active' : ''}" data-theme-pref="auto">Auto</button>
+          <button type="button" class="nav-pill ${pref === 'light' ? 'active' : ''}" data-theme-pref="light">Light</button>
+          <button type="button" class="nav-pill ${pref === 'dark' ? 'active' : ''}" data-theme-pref="dark">Dark</button>
+        </div>
+      </section>
+
+      ${isAndroid ? `
+      <section class="panel-card">
+        <div class="panel-title-row" style="margin-bottom:0;">
+          <div><div style="display:flex;align-items:center;gap:0.45rem;"><h2 class="panel-title">Material You</h2><span class="badge">Android</span></div><span style="font-size:0.78rem;color:var(--text-secondary);">Match app colors to your phone wallpaper palette.</span></div>
+          <label class="toggle-switch"><input type="checkbox" id="toggleMaterialYou" ${getMaterialYouPref() ? 'checked' : ''} /><span class="toggle-slider"></span></label>
+        </div>
+      </section>` : ''}
+
+      <section class="panel-card">
+        <div class="panel-title-row"><h2 class="panel-title">Accessibility</h2></div>
+        <label class="field-label">Contrast Theme</label>
+        <div class="segmented-pills" id="contrastPrefPills" style="margin-bottom:1rem;">
+          <button type="button" class="nav-pill ${contrast === 'standard' ? 'active' : ''}" data-contrast-pref="standard">Standard</button>
+          <button type="button" class="nav-pill ${contrast === 'high' ? 'active' : ''}" data-contrast-pref="high">High Contrast</button>
+          <button type="button" class="nav-pill ${contrast === 'soft' ? 'active' : ''}" data-contrast-pref="soft">Soft Contrast</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding-top:0.75rem;border-top:1px solid var(--border);">
+          <div><strong style="font-size:0.9rem;display:block;">Display Size</strong><span style="font-size:0.78rem;color:var(--text-secondary);">70% &ndash; 150%</span></div>
+          <div style="display:flex;align-items:center;gap:0.5rem;"><button id="accScaleMinusBtn" type="button" class="ctrl-btn">-</button><span id="accScaleValue" class="badge">${scalePct}%</span><button id="accScalePlusBtn" type="button" class="ctrl-btn">+</button></div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;padding-top:0.85rem;margin-top:0.85rem;border-top:1px solid var(--border);">
+          <div><strong style="font-size:0.9rem;display:block;">Disable Animations</strong><span style="font-size:0.78rem;color:var(--text-secondary);">Turn off UI transitions</span></div>
+          <label class="toggle-switch"><input type="checkbox" id="toggleDisableAnimations" ${noAnim ? 'checked' : ''} /><span class="toggle-slider"></span></label>
+        </div>
+      </section>
+
+      <section class="panel-card">
+        <div class="panel-title-row"><h2 class="panel-title">Notifications</h2></div>
+        <div style="display:flex;flex-direction:column;gap:0.9rem;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;">
+            <div><strong style="font-size:0.9rem;display:block;">In-App Notifications</strong><span style="font-size:0.78rem;color:var(--text-secondary);">Show alerts in top-bar bell menu</span></div>
+            <label class="toggle-switch"><input type="checkbox" id="toggleInApp" ${inAppOn ? 'checked' : ''} /><span class="toggle-slider"></span></label>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;">
+            <div><strong style="font-size:0.9rem;display:block;">Web-Push Notifications</strong><span style="font-size:0.78rem;color:var(--text-secondary);">Send alerts when challenges start</span></div>
+            <label class="toggle-switch ${inAppOn ? '' : 'disabled'}" id="toggleWebPushWrap"><input type="checkbox" id="toggleWebPush" ${webPushOn ? 'checked' : ''} ${inAppOn ? '' : 'disabled'} /><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-card">
+        <div class="panel-title-row">
+          <h2 class="panel-title">About</h2>
+          <span class="badge">${APP_VERSION}</span>
+        </div>
+        <p style="margin:0 0 0.75rem;font-size:0.88rem;color:var(--text-secondary);">
+          <strong>Challenge-P2P</strong> &mdash; Open-source peer-to-peer live quiz &amp; challenge platform (${APP_VERSION}).
+        </p>
+        <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+          <a href="https://FaresFares.org" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Visit FaresFares.org</a>
+          <a href="/privacy" class="btn btn-secondary btn-sm">Privacy Policy</a>
+        </div>
+      </section>
+    `;
+
+    applyDisplayScale(getDisplayScale(), false);
+    setTimeout(() => { moveGlideIndicator(document.getElementById('themePrefPills')); moveGlideIndicator(document.getElementById('contrastPrefPills')); }, 30);
+
+    document.getElementById('saveNameBtn').onclick = () => { const v = document.getElementById('displayNameInput').value.trim(); if (!v) return showToast('Enter a display name', true); ChallengeP2P.updateDisplayName(v); showToast('Display name updated!'); };
+    document.getElementById('copyUserIdBtn').onclick = () => { navigator.clipboard.writeText(profile.userId).catch(() => {}); showToast('User ID copied!'); };
+    document.getElementById('switchRoleBtn').onclick = () => { const n = isStudent ? 'teacher' : 'student'; ChallengeP2P.setRole(n); location.replace(n === 'student' ? '/student' : '/challenges'); };
+    document.getElementById('exportBackupBtn').onclick = () => { downloadFile(`challenge-p2p-${profile.userId}.json`, ChallengeP2P.Store.exportAll()); showToast('Backup exported!'); };
+    document.getElementById('importBackupBtn').onclick = () => document.getElementById('importBackupInput').click();
+    document.getElementById('importBackupInput').onchange = async e => { const f = e.target.files?.[0]; if (!f) return; try { ChallengeP2P.Store.importAll(await f.text()); showToast('Backup restored!'); location.reload(); } catch (err) { showToast(err.message, true); } };
+
+    const delModal = document.getElementById('deleteAccountModal');
+    document.getElementById('openDeleteModalBtn').onclick = () => delModal.classList.add('open');
+    document.getElementById('cancelDeleteAcctBtn').onclick = () => delModal.classList.remove('open');
+    document.getElementById('confirmDeleteAcctBtn').onclick = () => { ChallengeP2P.Store.resetAllData(); localStorage.clear(); location.replace('/auth?choose=1'); };
+
+    document.getElementById('toggleNoorAi').onchange = e => { localStorage.setItem('disableNoorAi', e.target.checked ? '0' : '1'); showToast(e.target.checked ? 'NOOR-O AI enabled!' : 'NOOR-O AI disabled'); };
+    document.getElementById('toggleMascot').onchange = e => { localStorage.setItem('hideMascot', e.target.checked ? '0' : '1'); showToast(e.target.checked ? 'Live Companion enabled!' : 'Live Companion hidden'); };
+    const tMY = document.getElementById('toggleMaterialYou'); if (tMY) tMY.onchange = e => { setMaterialYouPref(e.target.checked); showToast(e.target.checked ? 'Material You enabled!' : 'Material You disabled'); };
+    document.querySelectorAll('#themePrefPills .nav-pill').forEach(b => b.onclick = () => { setThemePref(b.dataset.themePref); document.querySelectorAll('#themePrefPills .nav-pill').forEach(x => x.classList.toggle('active', x === b)); moveGlideIndicator(document.getElementById('themePrefPills')); });
+    document.querySelectorAll('#contrastPrefPills .nav-pill').forEach(b => b.onclick = () => { setContrastPref(b.dataset.contrastPref); document.querySelectorAll('#contrastPrefPills .nav-pill').forEach(x => x.classList.toggle('active', x === b)); moveGlideIndicator(document.getElementById('contrastPrefPills')); showToast(`Contrast: ${b.textContent}`); });
+    document.getElementById('accScaleMinusBtn').onclick = () => adjustDisplayScale(-0.1);
+    document.getElementById('accScalePlusBtn').onclick = () => adjustDisplayScale(0.1);
+    document.getElementById('toggleDisableAnimations').onchange = e => { setDisableAnimations(e.target.checked); showToast(e.target.checked ? 'Animations disabled' : 'Animations enabled'); };
+    document.getElementById('toggleInApp').onchange = e => { localStorage.setItem('inAppNotifsOff', e.target.checked ? '0' : '1'); const wp = document.getElementById('toggleWebPush'); wp.disabled = !e.target.checked; document.getElementById('toggleWebPushWrap').classList.toggle('disabled', !e.target.checked); };
+    document.getElementById('toggleWebPush').onchange = e => { localStorage.setItem('webPushNotifsOff', e.target.checked ? '0' : '1'); };
+  </script>
+</body>
+</html>

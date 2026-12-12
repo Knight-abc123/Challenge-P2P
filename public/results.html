@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Results &mdash; Challenge-P2P</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="top-bar-wrap">
+    <div class="top-pill">
+      <div class="top-left">
+        <a id="homeNavLink" href="/challenges" class="icon-btn"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></a>
+        <h1 class="top-title" id="resultsTopTitle">Results</h1>
+      </div>
+      <div class="top-actions">
+        <button id="notifBellBtn" class="icon-btn"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span id="notifBadge" class="notif-badge">0</span></button>
+        <a id="settingsNavLink" href="/settings" class="icon-btn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></a>
+        <div id="notifDropdown" class="notif-dropdown"><div class="notif-header"><span>Notifications</span><button id="notifClearBtn" type="button" class="btn btn-secondary btn-sm">Clear</button></div><div id="notifList" class="notif-list"></div></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container"><section id="resultsCard" class="panel-card" style="max-width:61rem;width:100%;margin:0 auto;"></section></main>
+
+  <div id="wrongQuestionsModal" class="modal-backdrop">
+    <div class="modal-card" style="max-width:min(38rem,94vw);">
+      <h2 id="wqModalTitle" class="modal-title">Missed Questions</h2>
+      <p id="wqModalSub" class="modal-sub"></p>
+      <div id="wqModalList" style="display:flex;flex-direction:column;gap:0.65rem;max-height:55dvh;overflow-y:auto;"></div>
+      <div class="modal-actions"><button id="wqModalCloseBtn" type="button" class="btn btn-primary">Close</button></div>
+    </div>
+  </div>
+
+  <footer class="site-footer"><div class="footer-inner"><div class="footer-left-links"><span>v2.0-p2p</span><a class="btn btn-secondary btn-sm" href="https://FaresFares.org" target="_blank" rel="noopener noreferrer" style="padding:0.25rem 0.65rem;font-size:0.75rem;">FaresFares.org</a></div><div class="footer-controls"><button id="scaleMinusBtn" class="ctrl-btn">-</button><button id="scalePlusBtn" class="ctrl-btn">+</button></div></div></footer>
+
+  <script src="/js/p2p.js"></script>
+  <script src="/js/common.js"></script>
+  <script src="/js/exporter.js"></script>
+  <script>
+    initDisplayControls();
+    const Store = ChallengeP2P.Store, profile = ChallengeP2P.getProfile();
+    const params = new URLSearchParams(location.search), chId = params.get('id');
+    const isStudent = params.get('role') === 'student' || profile.role === 'student';
+    initNoorAiAssistant({ role: isStudent ? 'student' : 'teacher', initialVisible: true });
+    initNotifications();
+    document.getElementById('homeNavLink').href = isStudent ? '/student' : '/challenges';
+    document.getElementById('settingsNavLink').href = isStudent ? '/settings?role=student' : '/settings';
+    const card = document.getElementById('resultsCard'), wrongModal = document.getElementById('wrongQuestionsModal');
+    document.getElementById('wqModalCloseBtn').onclick = () => wrongModal.classList.remove('open');
+
+    function openWrongModal(p) {
+      document.getElementById('wqModalTitle').textContent = `${p.name} \u2014 Question Review`;
+      document.getElementById('wqModalSub').textContent = `${p.correctCount || 0} / ${p.totalQuestions || 0} correct \u2022 ${p.points || 0} pts`;
+      const wrong = p.wrongQuestions || [];
+      document.getElementById('wqModalList').innerHTML = !wrong.length ? '<div class="empty-state">Perfect score! No questions missed.</div>' : wrong.map(w => `<div style="padding:0.75rem;border-radius:var(--radius-sm);background:var(--surface-2);border:1px solid var(--border);font-size:0.86rem;"><strong>Q${w.questionNumber}: ${escapeHtml(w.questionText)}</strong><div style="color:#ef4444;">Chosen: ${escapeHtml(w.chosen || 'No answer')}</div><div style="color:#16a34a;">Correct: ${escapeHtml(w.correct)}</div></div>`).join('');
+      wrongModal.classList.add('open');
+    }
+
+    if (isStudent) {
+      document.getElementById('resultsTopTitle').textContent = 'Quiz Results';
+      const client = new ChallengeP2P.StudentClient(t => { if (t === 'teacher_synced') renderStudent(); });
+      client.init();
+      function renderStudent() {
+        const list = Store.getStudentHistory().filter(h => h.challengeType === 'quiz' && h.sessionMode !== 'solo');
+        if (!chId) {
+          card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;"><div><span class="badge badge-quiz">My Quizzes</span><h2 style="margin:0.4rem 0 0;">Submitted Quizzes</h2></div><a href="/student" class="btn btn-secondary btn-sm">&larr; Back</a></div>` +
+            (!list.length ? '<div class="empty-state">No quizzes completed yet.</div>' : `<div style="display:flex;flex-direction:column;gap:0.75rem;">${list.map(q => `<div class="roster-item" style="cursor:pointer;padding:0.9rem;" onclick="location.href='/results?role=student&id=${encodeURIComponent(q.challengeId)}'"><div><strong>${escapeHtml(q.challengeName)}</strong><span style="display:block;font-size:0.76rem;color:var(--text-muted);">${escapeHtml(q.teacherName || 'Teacher')} &bull; ${new Date(q.finishedAt).toLocaleString()}</span></div><span class="badge ${q.corrected ? 'badge-quiz' : ''}">${q.corrected ? `${q.points} / ${q.totalMarks}` : 'Not corrected'}</span></div>`).join('')}</div>`);
+        } else {
+          const q = list.find(x => x.challengeId === chId);
+          card.innerHTML = !q ? '<div class="empty-state">Quiz result not found.</div>' : `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;"><div><span class="badge badge-quiz">Quiz Correction</span><h2>${escapeHtml(q.challengeName)}</h2></div><span class="badge ${q.corrected ? 'badge-quiz' : ''}" style="font-size:1rem;">${q.corrected ? `${q.points} / ${q.totalMarks}` : 'Not corrected'}</span></div>` +
+            (q.quizQuestions || []).map(qq => {
+              const maxM = qq.maxMarks || 1, aw = Number(qq.awardedMarks || 0);
+              return `<div class="quiz-q-card ${q.corrected ? (aw === maxM ? 'is-correct' : 'is-incorrect') : ''}" style="margin-bottom:0.85rem;"><div style="display:flex;justify-content:space-between;"><strong>Question ${qq.questionNumber}</strong><span class="badge">${q.corrected ? `${aw} / ${maxM} marks` : `Max ${maxM} marks`}</span></div><div style="font-weight:700;">${escapeHtml(qq.text)}</div><div style="background:var(--surface);padding:0.65rem;border-radius:var(--radius-sm);border:1px solid var(--border);"><div style="font-size:0.75rem;color:var(--text-muted);">Your Answer:</div><div>${escapeHtml(qq.studentAnswer || '(No answer)')}</div></div><div style="background:var(--surface);padding:0.65rem;border-radius:var(--radius-sm);border:1px solid var(--border);"><div style="font-size:0.75rem;color:var(--text-muted);">Model Answer:</div><div>${escapeHtml(qq.modelAnswer || '(Not provided)')}</div></div></div>`;
+            }).join('');
+        }
+      }
+      renderStudent();
+    } else {
+      ChallengeP2P.startTeacherDaemon();
+      const res = Store.getResults()[chId];
+      if (!res) card.innerHTML = '<div class="empty-state"><h2>No results yet</h2><a href="/challenges" class="btn btn-primary">Back</a></div>';
+      else if (res.challengeType === 'quiz') {
+        let selSid = res.participants[0]?.id;
+        function renderQuizGrading() {
+          const p = res.participants.find(x => x.id === selSid);
+          card.innerHTML = `<div style="display:flex;justify-content:space-between;flex-wrap:wrap;margin-bottom:1rem;"><div><span class="badge badge-quiz">Quiz Manual Correction</span><h2>${escapeHtml(res.challengeName)}</h2></div><a href="/challenges" class="btn btn-secondary btn-sm">&larr; Back</a></div><div style="display:flex;gap:1.25rem;flex-wrap:wrap;"><div style="width:min(18rem,100%);display:flex;flex-direction:column;gap:0.4rem;">${res.participants.map(x => `<button type="button" class="roster-item sel-p" data-sid="${escapeHtml(x.id)}" style="cursor:pointer;${x.id === selSid ? 'border-color:var(--text);' : ''}"><div><strong>${escapeHtml(x.name)}</strong><span style="display:block;font-size:0.74rem;color:${x.corrected ? 'var(--live-green)' : 'var(--text-muted)'};">${x.corrected ? `Marked: ${x.points}/${x.totalMarks}` : 'Not corrected'}</span></div></button>`).join('')}</div><div style="flex:1;min-width:min(20rem,100%);">${p ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem;"><div><h3>${escapeHtml(p.name)}</h3><span id="liveGradeBadge" class="badge badge-quiz">${p.points || 0} / ${p.totalMarks}</span></div><button id="saveGradeBtn" type="button" class="btn btn-primary">Save Correction</button></div>` + (p.quizQuestions || []).map(qq => `<div class="quiz-q-card" style="margin-bottom:0.85rem;"><div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;"><strong>Q${qq.questionNumber} (Max ${qq.maxMarks})</strong><div style="display:flex;gap:0.4rem;align-items:center;"><input type="number" min="0" max="${qq.maxMarks}" class="input-box quiz-mark-input" data-qid="${escapeHtml(qq.id)}" value="${qq.awardedMarks || 0}" style="width:4.8rem;text-align:center;" /><button type="button" class="btn btn-secondary btn-sm full-b" data-qid="${escapeHtml(qq.id)}" data-max="${qq.maxMarks}">Full</button><button type="button" class="btn btn-secondary btn-sm zero-b" data-qid="${escapeHtml(qq.id)}">0</button></div></div><div><strong>${escapeHtml(qq.text)}</strong></div><div style="background:var(--surface);padding:0.65rem;border-radius:var(--radius-sm);">Student: ${escapeHtml(qq.studentAnswer || '(No answer)')}</div><div style="background:var(--surface);padding:0.65rem;border-radius:var(--radius-sm);">Model: ${escapeHtml(qq.modelAnswer || '(None)')}</div></div>`).join('') : ''}</div></div>`;
+          card.querySelectorAll('.sel-p').forEach(b => b.onclick = () => { selSid = b.dataset.sid; renderQuizGrading(); });
+          const upd = () => { let e = 0, t = 0; card.querySelectorAll('.quiz-mark-input').forEach(i => { e += Math.max(0, Math.min(Number(i.max), Number(i.value) || 0)); t += Number(i.max); }); document.getElementById('liveGradeBadge').textContent = `${e} / ${t}`; };
+          card.querySelectorAll('.quiz-mark-input').forEach(i => i.oninput = upd);
+          card.querySelectorAll('.full-b').forEach(b => b.onclick = () => { card.querySelector(`.quiz-mark-input[data-qid="${b.dataset.qid}"]`).value = b.dataset.max; upd(); });
+          card.querySelectorAll('.zero-b').forEach(b => b.onclick = () => { card.querySelector(`.quiz-mark-input[data-qid="${b.dataset.qid}"]`).value = 0; upd(); });
+          const sg = document.getElementById('saveGradeBtn');
+          if (sg) sg.onclick = () => {
+            const prev = p.corrected ? (p.points || 0) : 0; let earned = 0;
+            p.quizQuestions.forEach(qq => { const v = Math.max(0, Math.min(qq.maxMarks, Number(card.querySelector(`.quiz-mark-input[data-qid="${qq.id}"]`).value) || 0)); qq.awardedMarks = v; earned += v; });
+            p.corrected = true; p.points = earned;
+            const all = Store.getResults(); all[chId] = res; Store.saveResults(all);
+            const ros = Store.getRoster(); if (ros[p.id]) { ros[p.id].quizMarks = Math.max(0, (ros[p.id].quizMarks || 0) + (earned - prev)); Store.saveRoster(ros); }
+            showToast(`Saved correction for ${p.name}`); renderQuizGrading();
+          };
+        }
+        renderQuizGrading();
+      } else {
+        const emojis = { 1: String.fromCodePoint(0x1F947), 2: String.fromCodePoint(0x1F948), 3: String.fromCodePoint(0x1F949) };
+        card.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.9rem;margin-bottom:0.75rem;"><div><span class="badge">${res.participants.length} Participant${res.participants.length===1?"":"s"}</span><h2 style="margin:0.4rem 0 0;">${escapeHtml(res.challengeName)}</h2></div><div style="display:flex;gap:0.5rem;align-items:center;"><button id="exportJpgBtn" type="button" class="btn btn-secondary btn-sm">Export JPEG</button><button id="exportPdfBtn" type="button" class="btn btn-primary btn-sm">Export PDF</button></div></div><div class="results-table-wrap"><div class="results-row results-head"><div>Rank</div><div>Participant</div><div>Correct</div><div style="text-align:right;">Points</div></div>${res.participants.map((p, i) => `<div class="results-row p-row" data-idx="${i}"><div>${emojis[p.rank] ? `${emojis[p.rank]} #${p.rank}` : `#${p.rank}`}</div><div><strong>${escapeHtml(p.name)}</strong></div><div>${p.correctCount} / ${p.totalQuestions}</div><div style="text-align:right;"><strong>${p.disconnected ? 'Disconnected' : `${p.points} pts`}</strong></div></div>`).join('')}</div>`;
+        card.querySelectorAll('.p-row').forEach(r => r.onclick = () => openWrongModal(res.participants[Number(r.dataset.idx)]));
+        document.getElementById('exportJpgBtn').onclick = () => { exportResultsAsJpeg(res); showToast('Exported JPEG'); };
+        document.getElementById('exportPdfBtn').onclick = () => { exportResultsAsPdf(res); showToast('Exported PDF'); };
+      }
+    }
+  </script>
+</body>
+</html>

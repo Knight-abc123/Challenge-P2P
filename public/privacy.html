@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Privacy Policy &mdash; Challenge-P2P</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="top-bar-wrap">
+    <div class="top-pill">
+      <div class="top-left">
+        <a id="privacyHomeBtn" href="/" class="icon-btn" aria-label="Home">
+          <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </a>
+        <h1 class="top-title">Privacy Policy</h1>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <div class="settings-stack">
+      <section class="panel-card">
+        <div class="panel-title-row">
+          <div>
+            <span class="badge" style="margin-bottom:0.45rem;">Serverless Mesh &amp; Open Source</span>
+            <h2 style="margin:0;font-size:1.35rem;">Your Privacy on Challenge-P2P</h2>
+          </div>
+          <a id="privacyBackBtn" href="/" class="btn btn-secondary btn-sm">&larr; Back</a>
+        </div>
+        <p style="margin:0;color:var(--text-secondary);font-size:0.94rem;">
+          Challenge-P2P has no central database, no email logins, no OAuth trackers, and no cloud accounts.
+        </p>
+      </section>
+
+      <section class="panel-card">
+        <h3 class="panel-title">1. Local Device Storage Only</h3>
+        <p style="margin:0;color:var(--text-secondary);font-size:0.92rem;">
+          Your User ID, Display Name, challenges, quiz submissions, and scores stay strictly in your device's local storage. You can export or delete all data anytime in Settings.
+        </p>
+      </section>
+
+      <section class="panel-card">
+        <h3 class="panel-title">2. Encrypted Peer-to-Peer Mesh</h3>
+        <p style="margin:0;color:var(--text-secondary);font-size:0.92rem;">
+          In the Android app, local mesh connections use mutual TLS sockets pinned to your build's static certificate. In web browsers, remote P2P sessions use WebRTC DTLS encryption. Chat messages live in memory only and are never logged to any server.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <script src="/js/p2p.js"></script>
+  <script src="/js/common.js"></script>
+  <script>
+    initDisplayControls();
+    const p = ChallengeP2P.getProfile();
+    const dest = p.displayName && p.role ? (p.role === 'student' ? '/student' : '/challenges') : '/';
+    document.getElementById('privacyHomeBtn').href = dest;
+    document.getElementById('privacyBackBtn').href = dest;
+  </script>
+</body>
+</html>
