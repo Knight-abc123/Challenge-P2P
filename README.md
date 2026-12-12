@@ -30,3 +30,7 @@ Serve `public/` on any static host (e.g. GitHub Pages), or run `npm install && n
 
 ## License & Author
 [MIT License](LICENSE) &bull; [FaresFares.org](https://FaresFares.org)
+
+## Web Version
+
+https://Challenge.FaresFares.org/
