@@ -12,6 +12,7 @@ permissions:
 jobs:
   build:
     strategy:
+      fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
@@ -35,11 +36,13 @@ jobs:
             printf '%s\n' "${{ secrets.MESH_CERT_PEM }}" > certs/cert.pem
             printf '%s\n' "${{ secrets.MESH_KEY_PEM }}" > certs/key.pem
           else
-            openssl req -x509 -nodes -days 3650 -newkey rsa:2048 -keyout certs/key.pem -out certs/cert.pem -subj "/CN=Challenge-P2P"
+            MSYS_NO_PATHCONV=1 openssl req -x509 -nodes -days 3650 -newkey rsa:2048 -keyout certs/key.pem -out certs/cert.pem -subj "/CN=Challenge-P2P"
           fi
 
       - name: Install & build
         working-directory: electron
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: false
         run: |
           npm install
           ${{ matrix.cmd }}
