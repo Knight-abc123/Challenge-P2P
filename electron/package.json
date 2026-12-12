@@ -1,6 +1,6 @@
 {
   "name": "challenge-p2p-desktop",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "Challenge-P2P Desktop (AppImage & Windows EXE)",
   "main": "main.js",
   "scripts": {
